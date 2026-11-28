@@ -1466,7 +1466,7 @@
 </div>
 
 <footer class="site-foot">
-  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1128-2</small></span></div>
+  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1128-3</small></span></div>
 </footer>
 
 <script>
@@ -1530,6 +1530,33 @@
   if (IS_TEST) { let n = 0, t = 0; const v = document.getElementById('ver-tag');
     if (v) v.addEventListener('click', () => { const now = Date.now(); n = now - t < 800 ? n + 1 : 1; t = now;
       if (n >= 5) { n = 0; store.set('pc_speed', store.get('pc_speed') === '1' ? '' : '1'); location.reload(); } }); }
+  // 새 버전 자동 반영: 앱으로 돌아올 때(5분에 한 번까지)와 15분마다 이 페이지를 새로 받아 맨 아래 버전 글자를 비교
+  //  → 다르면 새로고침. 글을 쓰는 중이면 새로고침 대신 위에 '새 버전' 띠만 보여 줌
+  (function () {
+    const tag = document.getElementById('ver-tag'), mine = tag ? tag.textContent.trim() : '';
+    if (!mine) return;
+    let busy = false, last = Date.now(), shown = false;
+    const typing = () => { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+      return [...document.querySelectorAll('textarea')].some(t => t.value.trim()); };
+    function banner() {
+      if (shown) return; shown = true;
+      const b = document.createElement('button'); b.type = 'button';
+      b.textContent = (window.KAPA_LANG === 'en' ? 'A new version is ready · Tap to refresh' : '새 버전이 있어요 · 눌러서 새로고침');
+      b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:99999;padding:10px 16px;border:0;border-radius:999px;background:#111;color:#fff;font:700 13px/1 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)';
+      b.onclick = () => location.reload(); document.body.appendChild(b);
+    }
+    async function check(force) {
+      if (busy || (!force && Date.now() - last < 5 * 60e3)) return; busy = true; last = Date.now();
+      try {
+        const r = await fetch(location.pathname + '?vchk=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) return;
+        const m = (await r.text()).match(/id="ver-tag"[^>]*>([^<]+)</), v = m && m[1].trim();
+        if (v && v !== mine) { if (typing()) banner(); else location.reload(); }
+      } catch (e) {} finally { busy = false; }
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    setInterval(() => { if (!document.hidden) check(true); }, 15 * 60e3);
+  })();
   const speedRows = [];
   let speedBox = null;
   function speedLog(fn, total, j, err) {
