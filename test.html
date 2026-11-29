@@ -1466,7 +1466,7 @@
 </div>
 
 <footer class="site-foot">
-  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1129-1</small></span></div>
+  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1130-1</small></span></div>
 </footer>
 
 <script>
@@ -1820,7 +1820,7 @@
       room ? ic('a', { href: room.url, target: '_blank', rel: 'noopener', 'aria-label': '카톡방 참여 (' + (room.room === 'small' ? '카파 GC 작은방' : '카파 큰방') + ')' },
         el('img', { class: 'me-ic-img', src: KAKAO_ICON, alt: '' }), '카톡방') : null,
       ic('button', { type: 'button', 'aria-label': 'Route Weather 열기', onclick: () => { close(); openRouteFull(); } }, tile('route', '🗺️'), 'Route'),
-      ic('button', { type: 'button', 'aria-label': '실시간 비행 열기', onclick: () => { close(); openFlightsFull(); } }, tile('flt', '🛫'), '실시간 비행'),
+      IS_TEST ? ic('button', { type: 'button', 'aria-label': '실시간 비행 열기', onclick: () => { close(); openFlightsFull(); } }, tile('flt', '🛫'), '실시간 비행') : null,   // 실시간 비행은 아직 테스트에서만
       ic('button', { type: 'button', 'aria-label': '게임 열기', onclick: () => { close(); openGamesFull(); } }, tile('game', '🎮'), '게임'),
       pc ? (pushBtn = ic('button', { type: 'button', 'aria-expanded': 'false', onclick: () => {
           pushBox.hidden = !pushBox.hidden; pushBtn.setAttribute('aria-expanded', String(!pushBox.hidden));
