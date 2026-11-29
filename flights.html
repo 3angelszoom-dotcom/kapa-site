@@ -359,7 +359,7 @@
 <div class="dock">
   <div class="cards" id="cards"></div>
   <div class="bar"><button type="button" class="share" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span>내 비행 공유</span></button><span class="rbtns"><button type="button" class="fit rf" id="rf" aria-label="새로고침"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5"/></svg></button><button type="button" class="fit" id="fit" aria-label="모든 비행 보기">⤢</button></span></div>
-  <p class="note"><span class="ver" data-noi18n>v1130-12</span> · <span id="adsbst" data-noi18n style="color:#F59E0B"></span><span class="cr">Map © Esri · ADS-B: adsb.fi, adsb.lol (ODbL)</span></p>
+  <p class="note"><span class="ver" data-noi18n>v1130-13</span> · <span id="adsbst" data-noi18n style="color:#F59E0B"></span><span class="cr">Map © Esri · ADS-B: adsb.fi, adsb.lol (ODbL)</span></p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -804,6 +804,8 @@
   }
   function openShare() {
     if (!key) { showLogin(); return; }
+    menu(false);   // 위 비행 목록이 열려 있으면 닫음 (두 창이 같이 열리지 않게)
+    if (document.querySelector('.ov')) return;
     const inp = (ph, lab, max) => el('input', { placeholder: ph, 'aria-label': lab, maxlength: max, autocapitalize: 'characters', autocomplete: 'off', spellcheck: 'false' });
     const fl = inp('예: SKW5432', 'ATC 콜사인', 8), fr = inp('SFO', '출발 공항', 4), to = inp('ORD', '도착 공항', 4);
     // 콜사인 조회 → 노선 목록에서 고르면 출발·도착이 채워짐
@@ -968,7 +970,7 @@
   }
   $('share').addEventListener('click', openShare);
   $('fit').addEventListener('click', fitAll);
-  $('pill').addEventListener('click', e => { e.stopPropagation(); menu(); });
+  $('pill').addEventListener('click', e => { e.stopPropagation(); document.querySelectorAll('.ov').forEach(o => o.remove()); menu(); });   // 공유 창이 열려 있으면 닫고 목록
   // 새로고침: 바로 다시 받기 (고른 비행 궤적도 새로)
   $('rf').addEventListener('click', async () => { const b = $('rf'); if (b.classList.contains('busy')) return; b.classList.add('busy');
     try { await load(); if (sel) delete trk[sel], await loadTrack(sel); } finally { setTimeout(() => b.classList.remove('busy'), 300); } });
