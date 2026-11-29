@@ -641,6 +641,14 @@
   .hd-act .nav-dot { position: absolute; top: -6px; right: -8px; margin: 0; box-shadow: 0 0 0 2px #fff; }
   @media (min-width: 641px) { .site-head .container { padding-right: 150px; } .head-acts { position: absolute; top: 28px; right: 24px; } }
   @media (max-width: 640px) { .head-acts { order: 2; margin-left: auto; } }
+  /* 실시간 비행 아이콘이 있으면 (5개) 조금씩 줄임 */
+  .head-acts.five { gap: 11px; }
+  .head-acts.five .hd-act svg { width: 25px; height: 25px; }
+  .head-acts.five .hd-act span { font-size: 9.5px; }
+  @media (max-width: 640px) { .site-head:has(.head-acts.five) .logo img { height: 40px; } .head-acts.five { gap: 9px; } }
+  .hd-act .flt-n { position: absolute; top: -5px; right: -7px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #10B981; color: #fff; font: 800 10px/16px var(--body); font-style: normal; text-align: center; box-shadow: 0 0 0 2px #0B1A33; }
+  .hd-act .flt-e { position: absolute; top: -3px; left: -3px; width: 9px; height: 9px; border-radius: 50%; background: #F59E0B; box-shadow: 0 0 0 2px #0B1A33; }
+  .hd-act .flt-n[hidden], .hd-act .flt-e[hidden] { display: none; }
   /* 체크인 화면: 오른쪽 위 메뉴 밑에 P M C E 시간 */
   .tz-strip { position: absolute; top: 100%; right: 0; margin-top: 6px; display: grid; grid-template-columns: repeat(2, auto); gap: 3px 6px; z-index: 2; }
   .tz-strip[hidden] { display: none; }
@@ -1197,6 +1205,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2s-7-6.1-7-11.6a7 7 0 0 1 14 0c0 5.5-7 11.6-7 11.6z"/><circle cx="12" cy="9.6" r="2.6" fill="#10B981" stroke="none"/></svg>
         <span>체크인</span>
       </a>
+      <button type="button" class="hd-act" id="hd-flt" aria-label="실시간 비행" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.6" opacity=".55"/><path d="M12 12 18.4 5.6"/><circle cx="16.3" cy="14.8" r="1.7" fill="#10B981" stroke="none"/></svg>
+        <span>비행</span><i class="flt-n" hidden></i><i class="flt-e" hidden></i>
+      </button>
       <a class="hd-act" href="#loads" id="ld-btn" aria-label="좌석 조회">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
         <span>좌석</span>
@@ -1466,7 +1478,7 @@
 </div>
 
 <footer class="site-foot">
-  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1130-1</small></span></div>
+  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1130-2</small></span></div>
 </footer>
 
 <script>
@@ -1820,7 +1832,6 @@
       room ? ic('a', { href: room.url, target: '_blank', rel: 'noopener', 'aria-label': '카톡방 참여 (' + (room.room === 'small' ? '카파 GC 작은방' : '카파 큰방') + ')' },
         el('img', { class: 'me-ic-img', src: KAKAO_ICON, alt: '' }), '카톡방') : null,
       ic('button', { type: 'button', 'aria-label': 'Route Weather 열기', onclick: () => { close(); openRouteFull(); } }, tile('route', '🗺️'), 'Route'),
-      IS_TEST ? ic('button', { type: 'button', 'aria-label': '실시간 비행 열기', onclick: () => { close(); openFlightsFull(); } }, tile('flt', '🛫'), '실시간 비행') : null,   // 실시간 비행은 아직 테스트에서만
       ic('button', { type: 'button', 'aria-label': '게임 열기', onclick: () => { close(); openGamesFull(); } }, tile('game', '🎮'), '게임'),
       pc ? (pushBtn = ic('button', { type: 'button', 'aria-expanded': 'false', onclick: () => {
           pushBox.hidden = !pushBox.hidden; pushBtn.setAttribute('aria-expanded', String(!pushBox.hidden));
@@ -2846,6 +2857,21 @@
     start();
   }
   { const hw = document.getElementById('hd-write'); if (hw) hw.addEventListener('click', openWriteModal); }
+  // 머리글 '비행' 아이콘 (실시간 비행). 아직 테스트에서만. 초록 숫자 = 지금 비행 중인 회원 편, 주황 점 = 내 비행에 EDCT
+  (function flightIcon() {
+    const b = document.getElementById('hd-flt'); if (!b || !IS_TEST) return;
+    b.hidden = false; b.parentElement.classList.add('five');
+    b.addEventListener('click', () => openFlightsFull());
+    const n = b.querySelector('.flt-n'), e = b.querySelector('.flt-e');
+    let last = 0;
+    const tick = async () => {
+      if (document.hidden || !memberKey || Date.now() - last < 4 * 60e3) return; last = Date.now();
+      try { const r = await rawCall('getFlightBadge', memberKey); if (!r) return;
+        n.hidden = !(r.air > 0); n.textContent = r.air > 9 ? '9+' : String(r.air || ''); e.hidden = !r.edct;
+        b.setAttribute('aria-label', '실시간 비행' + (r.air ? ' · ' + r.air + '편 비행 중' : '') + (r.edct ? ' · 내 비행 EDCT' : '')); } catch (_) {}
+    };
+    setTimeout(tick, 1500); setInterval(tick, 60e3); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+  })();
   // 스크린샷 공유로 열렸을 때: ?shared=1 (안드로이드 공유 → 서비스 워커가 보관해 둔 사진) · ?shot=1 (아이폰 단축어가 서버에 올려 둔 사진)
   (async function shareIn() {
     const q = new URLSearchParams(location.search);
