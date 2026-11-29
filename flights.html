@@ -108,25 +108,27 @@
   .pill .chev { font-size: 17px; line-height: 1; color: var(--ink); margin-left: 2px; transition: transform .2s; }
   .pill[aria-expanded="true"] .chev { transform: rotate(180deg); }
   /* 비행 목록 (알약을 누르면 열림): 예정 · 운항 중 · 도착 */
-  .fmenu { position: fixed; z-index: 600; top: calc(52px + env(safe-area-inset-top)); left: 12px; width: min(340px, calc(100vw - 24px)); max-height: min(62vh, 520px); overflow-y: auto;
-    background: rgba(11,18,32,.94); border: 1px solid var(--line); border-radius: 16px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 14px 34px rgba(0,0,0,.45); padding: 6px 0; }
+  .fmenu { --f: 'Figtree', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif; position: fixed; z-index: 600; top: calc(52px + env(safe-area-inset-top)); left: 12px; width: min(340px, calc(100vw - 24px)); max-height: min(62vh, 520px); overflow-y: auto;
+    background: #fff; color: #1E1E1C; border-radius: 20px; padding: 8px 0 6px; box-shadow: 0 16px 40px rgba(0,0,0,.45); font-family: var(--f); overscroll-behavior: contain; }
   .fmenu[hidden] { display: none; }
-  .fmenu h4 { margin: 10px 12px 4px; font: 800 11px/1 var(--f); letter-spacing: .08em; text-transform: uppercase; }
-  .fmenu h4 em { font-style: normal; display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; border-radius: 8px; border: 1px solid; }
-  .fmenu h4 em span { font: 800 10.5px/1 var(--mono); padding: 2px 6px; border-radius: 999px; background: rgba(255,255,255,.12); }
-  .fmenu h4.g-air em { color: #4ADE80; border-color: rgba(74,222,128,.45); background: rgba(74,222,128,.12); }
-  .fmenu h4.g-sched em { color: #93C5FD; border-color: rgba(147,197,253,.45); background: rgba(147,197,253,.12); }
-  .fmenu h4.g-land em { color: #CBD5E1; border-color: rgba(203,213,225,.35); background: rgba(203,213,225,.08); }
+  .fmenu h4 { margin: 10px 14px 4px; font: 700 12px/1 var(--f); letter-spacing: 0; text-transform: none; }
+  .fmenu h4 em { font-style: normal; display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; background: #F2F2F0; color: #3A3734; }
+  .fmenu h4 em span { font: 800 10.5px/1 var(--f); min-width: 17px; height: 17px; padding: 0 5px; display: inline-grid; place-items: center; border-radius: 999px; background: #DCDCD8; color: #1F1F1F; }
+  .fmenu h4.g-air em { background: #1F1F1F; color: #fff; } .fmenu h4.g-air em span { background: #1E9E5A; color: #fff; }
+  .fmenu h4.g-sched em span { background: #DCDCD8; }
+  .fmenu h4.g-land em { color: #75706A; }
   .fmenu h4 + .frow { margin-top: 2px; }
-  .fmenu .frow + h4 { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 6px; }
-  .frow { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; width: 100%; text-align: left; padding: 9px 14px; border: 0; background: none; color: var(--ink); cursor: pointer; font: inherit; }
-  .frow:active, .frow.on { background: rgba(232,121,249,.12); }
-  .frow b { font: 800 15px/1.15 var(--mono); letter-spacing: .02em; }
-  .frow.me b { color: #FBBF24; }
-  .frow .r { font: 700 11.5px/1.2 var(--mono); color: #CBD5E1; text-align: right; align-self: center; }
-  .frow .w { font: 600 11.5px/1.2 var(--f); color: var(--muted); grid-column: 1 / -1; }
-  .frow .s { font: 600 11px/1.25 var(--f); color: #94A3B8; grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .fmenu .none { padding: 14px; font: 600 13px/1.4 var(--f); color: var(--muted); }
+  .fmenu .frow + h4 { border-top: 1px solid #EAEAE7; padding-top: 12px; margin-top: 6px; }
+  .frow { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; width: 100%; text-align: left; padding: 10px 16px; border: 0; background: none; color: #1E1E1C; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
+  .frow + .frow { border-top: 1px solid #F2F2F0; }
+  .frow:active, .frow.on { background: #F6F6F4; }
+  .frow b { font: 700 15px/1.2 var(--f); letter-spacing: -.01em; color: #1E1E1C; }
+  .frow.me b { color: #B45309; }
+  .frow .r { font: 700 12.5px/1.2 var(--f); color: #3A3734; text-align: right; align-self: center; }
+  .frow .w { font: 500 12px/1.35 var(--f); color: #75706A; grid-column: 1 / -1; font-variant-numeric: tabular-nums; }
+  .frow .s { font: 500 12px/1.3 var(--f); color: #8A847C; grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .frow .s em.ed { font-style: normal; font-weight: 700; color: #92400E; background: #FBEFD6; padding: 2px 7px; border-radius: 999px; }
+  .fmenu .none { padding: 14px 16px; font: 600 13px/1.4 var(--f); color: #75706A; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px rgba(74,222,128,.18); animation: pulse 2s infinite; }
   @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(74,222,128,0); } }
   .msg { pointer-events: auto; font: 700 12px/1.3 var(--f); color: #FCA5A5; background: var(--panel); padding: 7px 10px; border-radius: 10px; }
@@ -345,7 +347,7 @@
 <div class="dock">
   <div class="cards" id="cards"><div class="empty">불러오는 중…</div></div>
   <div class="bar"><button type="button" class="share" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span>내 비행 공유</span></button><span class="rbtns"><button type="button" class="fit rf" id="rf" aria-label="새로고침"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5"/></svg></button><button type="button" class="fit" id="fit" aria-label="모든 비행 보기">⤢</button></span></div>
-  <p class="note"><span class="ver" data-noi18n>v1130-7</span> · <span id="adsbst" data-noi18n style="color:#F59E0B"></span><span class="cr">Map © Esri · ADS-B: adsb.fi, adsb.lol (ODbL)</span></p>
+  <p class="note"><span class="ver" data-noi18n>v1130-8</span> · <span id="adsbst" data-noi18n style="color:#F59E0B"></span><span class="cr">Map © Esri · ADS-B: adsb.fi, adsb.lol (ODbL)</span></p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -413,7 +415,7 @@
     const t = new Date(), diff = Math.round((new Date(y, m - 1, dd) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 86400e3);
     return m + '/' + dd + ' (' + DOW[w] + ')' + (diff === 0 ? (EN ? ' · Today' : ' · 오늘') : diff === 1 ? (EN ? ' · Tomorrow' : ' · 내일') : ''); };
   // 공유할 때 넣은 ETD: '1730 PST · 0130Z' (현지 시각이 없으면 Zulu만)
-  const etdTxt = f => f.etd ? 'ETD ' + (f.etdL ? f.etdL.trim() + ' · ' : '') + zTime(f.etd) : '';
+  const etdTxt = f => f.etd ? 'ETD ' + zTime(f.etd) + (f.edct ? ' · EDCT ' + zTime(f.edct) : '') : '';   // 현지 시각(GMT-8 등) 대신 Zulu + EDCT
   const zTime = ms => { const d = new Date(ms); return String(d.getUTCHours()).padStart(2, '0') + String(d.getUTCMinutes()).padStart(2, '0') + 'Z'; };
   const until = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60), r = m % 60;
     return EN ? (h ? h + 'h ' : '') + r + 'm' : (h ? h + '시간 ' : '') + r + '분 후'; };
@@ -423,7 +425,7 @@
     const p = f.pos;
     if (f.other) return ['wait', '⚠️ 공유한 구간과 다른 비행 중 · 다른 회원에겐 안 보여요'];
     if (f.landed) return ['land', '🛬 ' + (EN ? 'Arrived' : '도착') + (f.landed.ap ? ' ' + f.landed.ap : '') + ' · ' + zTime(f.landed.at) + ' · ' + ago(now - f.landed.at)];
-    if (f.etd && (f.later || (!p && f.etd > now))) return ['wait', '🗓 ETD ' + (f.etdL ? f.etdL.trim() + ' (' + zTime(f.etd) + ')' : zTime(f.etd)) + ' · ' + until(f.etd - now)];
+    if (f.etd && (f.later || (!p && f.etd > now))) return ['wait', '🗓 ETD ' + zTime(f.etd) + (f.edct ? ' · EDCT ' + zTime(f.edct) : '') + ' · ' + until((f.edct || f.etd) - now)];
     if (f.later) return ['wait', '🗓 예정'];
     if (!p) return ['wait', '신호 기다리는 중'];
     const s = [altTxt(p), p.gs && (p.ground || p.gs > 60) ? p.gs + ' KT' : '', p.type].filter(Boolean).join(' · ');
@@ -623,7 +625,7 @@
       list.forEach(f => {
         const r = el('button', { type: 'button', class: 'frow' + (f.mine ? ' me' : '') + (f.id === sel ? ' on' : '') },
           el('b', {}, f.flight), el('span', { class: 'r' }, (f.from || '—') + ' → ' + (f.to || '—')),
-          el('span', { class: 'w' }, who(f), ' · ' + dayTxt(f.date) + (f.etd && !/ETD/.test(stat(f, now)[1]) ? ' · ' + etdTxt(f) : '')), el('span', { class: 's' }, stat(f, now)[1]));
+          el('span', { class: 'w' }, who(f), ' · ' + dayTxt(f.date) + (f.etd && !/ETD/.test(stat(f, now)[1]) ? ' · ' + etdTxt(f) : '')), el('span', { class: 's' }, ...stat(f, now)[1].replace(/^🗓\s*/, '').split(/(EDCT \d{4}Z)/).map(t => /^EDCT \d{4}Z$/.test(t) ? el('em', { class: 'ed' }, t) : t)));
         r.addEventListener('click', () => { menu(false); pick(f.id, true); });
         box.append(r);
       });
@@ -901,7 +903,7 @@
       if (m.why === 'landed' || (f && f.landed)) when = L2('도착', 'Landed');
       else if (m.why === 'air' || (f && f.pos && !f.pos.ground)) { when = L2('비행 중', 'In flight'); wc = 'air'; }
       else if (m.etd) { const d = (m.etd - now) / 60000; when = d >= 0 ? (EN ? 'in ' + dur(d) : dur(d) + ' 후') : (EN ? dur(d) + ' past ETD' : 'ETD ' + dur(d) + ' 지남'); if (d < 90) wc = 'soon'; }
-      const etdLoc = m.etdL ? m.etdL.trim().replace(/^(\d{2})(\d{2})/, '$1:$2') : '';
+      const etdLoc = m.etdL ? m.etdL.trim().replace(/^(\d{2})(\d{2})/, '$1:$2').replace(/\s*(GMT|UTC)[+\-−]?\d*(:\d+)?$/i, '') : '';
       const e = m.edct, has = !!(e && e.ok && e.has);
       const tile = el('div', { class: 'mr-t' + (has ? ' has' : '') }); tile.innerHTML = PL;
       const info = el('div', { class: 'mr-i' },
