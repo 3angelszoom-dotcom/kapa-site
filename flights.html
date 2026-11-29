@@ -105,6 +105,15 @@
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font: 800 13.5px/1 var(--f); letter-spacing: .01em; }
   .pill small { font: 700 11.5px/1 var(--f); color: var(--muted); }
   button.pill { color: var(--ink); cursor: pointer; }
+  /* 처음 불러올 때: 가운데 원을 도는 비행기 */
+  .ldr { position: fixed; inset: 0; z-index: 450; display: grid; place-content: center; justify-items: center; gap: 12px; pointer-events: none; transition: opacity .35s; }
+  .ldr.off { opacity: 0; }
+  .ldr svg { width: 84px; height: 84px; animation: ldspin 1.6s linear infinite; filter: drop-shadow(0 2px 8px rgba(0,0,0,.5)); }
+  .ldr .ring { fill: none; stroke: #CBD5E1; stroke-width: 4.5; stroke-linecap: round; }
+  .ldr .pl { fill: #F1F5F9; }
+  .ldr span { font: 600 13px/1 var(--f); color: #CBD5E1; letter-spacing: .02em; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  @keyframes ldspin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .ldr svg { animation-duration: 4s; } }
   .zclk { font: 700 11px/1 var(--mono); color: #CBD5E1; letter-spacing: .04em; padding: 5px 8px; border-radius: 999px; background: rgba(12,20,40,.72); border: 1px solid var(--line); font-variant-numeric: tabular-nums; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
   .zclk:empty { display: none; }
   .pill .chev { font-size: 17px; line-height: 1; color: var(--ink); margin-left: 2px; transition: transform .2s; }
@@ -344,12 +353,13 @@
 <body>
 <div id="map"></div>
 <div class="alt-leg" id="altleg"></div>
+<div class="ldr" id="ldr" role="status" aria-live="polite"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="ring" d="M38.6 15.2A36 36 0 1 0 63.2 16.6"/><g transform="translate(50 14) rotate(62) scale(1.3) translate(-12 -12)"><path class="pl" d="M12 1.6c.8 0 1.3.9 1.3 2.1v5.2l7.9 4.6v2.1l-7.9-2.4v5l2.2 1.7v1.6L12 20.7l-3.5.8v-1.6l2.2-1.7v-5l-7.9 2.4v-2.1l7.9-4.6V3.7c0-1.2.5-2.1 1.3-2.1z"/></g></svg><span>불러오는 중…</span></div>
 <div class="top"><button type="button" class="pill" id="pill" aria-expanded="false"><span class="dot"></span>실시간 비행 <small id="cnt"></small><span class="chev" aria-hidden="true">▾</span></button><span class="zclk" id="zclk" data-noi18n></span><div class="msg" id="msg"></div></div>
 <div class="fmenu" id="fmenu" hidden></div>
 <div class="dock">
-  <div class="cards" id="cards"><div class="empty">불러오는 중…</div></div>
+  <div class="cards" id="cards"></div>
   <div class="bar"><button type="button" class="share" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span>내 비행 공유</span></button><span class="rbtns"><button type="button" class="fit rf" id="rf" aria-label="새로고침"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5"/></svg></button><button type="button" class="fit" id="fit" aria-label="모든 비행 보기">⤢</button></span></div>
-  <p class="note"><span class="ver" data-noi18n>v1130-9</span> · <span id="adsbst" data-noi18n style="color:#F59E0B"></span><span class="cr">Map © Esri · ADS-B: adsb.fi, adsb.lol (ODbL)</span></p>
+  <p class="note"><span class="ver" data-noi18n>v1130-10</span> · <span id="adsbst" data-noi18n style="color:#F59E0B"></span><span class="cr">Map © Esri · ADS-B: adsb.fi, adsb.lol (ODbL)</span></p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -726,11 +736,13 @@
       if (changed) { applyRt(); draw(); }
     } catch (_) { /* 폰에서 직접 못 물어보면 그냥 둠 */ }
   }
+  const ldrOff = () => { const l = $('ldr'); if (l && !l.classList.contains('off')) { l.classList.add('off'); setTimeout(() => l.remove(), 400); } };
   async function load(quiet) {
-    if (!key) { showLogin(); $('cards').innerHTML = ''; return; }
+    if (!key) { ldrOff(); showLogin(); $('cards').innerHTML = ''; return; }
     lastLoad = Date.now();
     try { data = await call('getLiveFlights', key); clockOff = (data.now || Date.now()) - Date.now(); $('msg').textContent = ''; draw(); }
     catch (e) { if (e.message !== '__auth') $('msg').textContent = (quiet ? '새로 받지 못했어요: ' : '불러오지 못했어요: ') + e.message; }
+    finally { ldrOff(); }
   }
   // 서버(Google)가 ADS-B 서버에 막힐 때: 폰이 직접 물어보고 서버에 알려 줌 (회원마다 IP가 달라 한도에 덜 걸림)
   let phoneSt = '', phoneBusy = false, phoneAt = 0;
