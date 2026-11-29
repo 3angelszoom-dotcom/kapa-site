@@ -1466,7 +1466,7 @@
 </div>
 
 <footer class="site-foot">
-  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1128-3</small></span></div>
+  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1128-5</small></span></div>
 </footer>
 
 <script>
@@ -1530,6 +1530,33 @@
   if (IS_TEST) { let n = 0, t = 0; const v = document.getElementById('ver-tag');
     if (v) v.addEventListener('click', () => { const now = Date.now(); n = now - t < 800 ? n + 1 : 1; t = now;
       if (n >= 5) { n = 0; store.set('pc_speed', store.get('pc_speed') === '1' ? '' : '1'); location.reload(); } }); }
+  // 페이지 열 때 팝업: 내용은 서버(관리자 페이지 '팝업' 탭)에서 받음. '오늘 하루 보지 않기'는 팝업마다(id) 따로 기억
+  const POP_ICON = {
+    coffee: '<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18h24l-2.5 20a4 4 0 0 1-4 3.5h-11a4 4 0 0 1-4-3.5z"/><path d="M34 22h3a5 5 0 0 1 0 10h-4"/><path d="M8 18h28"/><path d="M17 11c0-2 2-2 2-4M24 11c0-2 2-2 2-4"/></svg>',
+    party: '<span style="font-size:38px;line-height:1">🎉</span>', megaphone: '<span style="font-size:36px;line-height:1">📢</span>' };
+  const popHtml = (t) => String(t || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').split(/\n{2,}/).map(x => '<p>' + x.replace(/\n/g, '<br>') + '</p>').join('');
+  function showPopup(p, preview) {
+    if (!p || (!p.on && !preview) || document.querySelector('.evpop-bg')) return;
+    const K = 'kapa_pop_' + p.id, today = new Date().toISOString().slice(0, 10);
+    if (!preview) { let h = ''; try { h = localStorage.getItem(K) || ''; } catch (e) {} if (h === today) return; }
+    const en = window.KAPA_LANG === 'en', T = en && (p.titleEn || p.bodyEn) ? { title: p.titleEn, body: p.bodyEn, btn: p.btnEn || p.btn } : { title: p.title, body: p.body, btn: p.btn };
+    const bg = document.createElement('div'); bg.className = 'evpop-bg'; bg.setAttribute('data-noi18n', '');
+    const box = document.createElement('div'); box.className = 'evpop'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    box.innerHTML = (POP_ICON[p.icon] ? '<div class="cup' + (p.icon === 'coffee' ? '' : ' plain') + '">' + POP_ICON[p.icon] + '</div>' : '') +
+      (T.title ? '<h3>' + popHtml(T.title).replace(/^<p>|<\/p>$/g, '') + '</h3>' : '') + popHtml(T.body) +
+      (T.btn && p.link ? '<button type="button" class="go"></button>' : '') +
+      '<div class="row"><button type="button" class="hd">' + (en ? "Don't show today" : '오늘 하루 보지 않기') + '</button><button type="button" class="cl">' + (en ? 'Close' : '닫기') + '</button></div>';
+    bg.appendChild(box); document.body.appendChild(bg);
+    const close = () => bg.remove();
+    bg.addEventListener('click', e => { if (e.target === bg) close(); });
+    box.querySelector('.cl').onclick = close;
+    box.querySelector('.hd').onclick = () => { if (!preview) try { localStorage.setItem(K, today); } catch (e) {} close(); };
+    const go = box.querySelector('.go');
+    if (go) { go.textContent = T.btn; go.onclick = () => { close(); if (preview) return; if (p.link.charAt(0) === '#') location.hash = p.link; else window.open(p.link, '_blank', 'noopener'); }; }
+  }
+  window.kapaShowPopup = showPopup;
+  setTimeout(() => { if (/^#admin/.test(location.hash)) return; rawCall('getPopup').then(p => showPopup(p)).catch(() => {}); }, 800);
   // 새 버전 자동 반영: 앱으로 돌아올 때(5분에 한 번까지)와 15분마다 이 페이지를 새로 받아 맨 아래 버전 글자를 비교
   //  → 다르면 새로고침. 글을 쓰는 중이면 새로고침 대신 위에 '새 버전' 띠만 보여 줌
   (function () {
@@ -2873,6 +2900,7 @@
       { id: 'posts', label: '글 관리', render: posts },
       { id: 'pw', label: '비밀번호', render: passwords },
       { id: 'notice', label: '공지·카톡방', render: notice },
+      { id: 'popup', label: '팝업', render: popupTab },
       { id: 'existing', label: '기존 회원', render: existingTab },   // 가입은 이제 이 경로(#existing)로 들어옴 → 탭을 항상 보이게
       { id: 'apply', label: '가입 신청', render: applicants },
       { id: 'live', label: '접속자', render: live },
@@ -3444,6 +3472,50 @@
     }
 
     // ---- 공지 ----
+    // ---- 팝업 (페이지 열 때 뜨는 알림) ----
+    async function popupTab() {
+      view.replaceChildren(loadingEl());
+      let p; try { p = await api('adminGetPopup'); } catch (e) { return fail(e); }
+      const on = el('input', { type: 'checkbox' }); on.checked = !!p.on;
+      const icon = el('select', {}, ...[['coffee', '☕ 커피 잔'], ['party', '🎉 축하'], ['megaphone', '📢 알림'], ['none', '없음']].map(([v, t]) => el('option', { value: v }, t))); icon.value = p.icon || 'none';
+      const title = el('input', { maxlength: '80', placeholder: '예: 🎉 홈페이지 오픈 기념 이벤트' }); title.value = p.title || '';
+      const body = el('textarea', { maxlength: '1500', placeholder: '빈 줄로 문단을 나눠요. **이렇게** 쓰면 굵게 보여요.' }); body.value = p.body || ''; body.style.minHeight = '170px';
+      const btn = el('input', { maxlength: '40', placeholder: '예: 자유게시판에 인증샷 올리기 (비우면 버튼 없음)' }); btn.value = p.btn || '';
+      const LINKS = [['#free', '자유게시판'], ['#layover', '레이오버 체크인'], ['#hiring', 'Hiring News'], ['#guide', '이용 안내'], ['', '링크 없음'], ['url', '직접 입력 (https://…)']];
+      const linkSel = el('select', {}, ...LINKS.map(([v, t]) => el('option', { value: v }, t)));
+      const linkUrl = el('input', { type: 'url', placeholder: 'https://…', inputmode: 'url' });
+      const known = LINKS.some(([v]) => v === (p.link || '') && v !== 'url');
+      linkSel.value = known ? (p.link || '') : 'url'; linkUrl.value = known ? '' : (p.link || '');
+      const syncLink = () => { linkUrl.hidden = linkSel.value !== 'url'; }; linkSel.addEventListener('change', syncLink); syncLink();
+      const tEn = el('input', { maxlength: '80', placeholder: 'English title' }); tEn.value = p.titleEn || '';
+      const bEn = el('textarea', { maxlength: '1500', placeholder: 'English text (비우면 영어 화면에도 한국어로 보여요)' }); bEn.value = p.bodyEn || '';
+      const btnEn = el('input', { maxlength: '40', placeholder: 'English button' }); btnEn.value = p.btnEn || '';
+      const msg = el('p', { class: 'a-ok' });
+      const cur = () => ({ on: on.checked, icon: icon.value, title: title.value.trim(), body: body.value.trim(), btn: btn.value.trim(),
+        link: linkSel.value === 'url' ? linkUrl.value.trim() : linkSel.value, titleEn: tEn.value.trim(), bodyEn: bEn.value.trim(), btnEn: btnEn.value.trim(), id: 'preview' });
+      const save = async () => {
+        msg.className = 'a-ok'; msg.textContent = '저장하는 중…';
+        try { const r = await api('adminSetPopup', cur()); on.checked = !!r.on;
+          msg.textContent = r.on ? '저장했어요. 회원들이 다음에 페이지를 열 때 이 팝업이 떠요. (전에 "오늘 하루 보지 않기"를 누른 회원에게도 다시 보여요)' : '저장했어요. 팝업이 꺼져 있어서 회원들에게 안 보여요.'; }
+        catch (e) { if (!/^__(auth|stale)$/.test(e.message)) { msg.className = 'a-err'; msg.textContent = e.message; } }
+      };
+      view.replaceChildren(el('section', { class: 'a-card' },
+        el('h3', {}, '팝업 알림'),
+        el('p', { class: 'a-muted' }, '사이트를 열 때 가운데에 뜨는 알림이에요. 회원은 "닫기"나 "오늘 하루 보지 않기"로 닫을 수 있어요.'),
+        el('label', { class: 'a-check' }, on, ' 팝업 켜기'),
+        el('label', { class: 'a-field' }, '아이콘', icon),
+        el('label', { class: 'a-field' }, '제목', title),
+        el('label', { class: 'a-field' }, '내용', body),
+        el('label', { class: 'a-field' }, '버튼 글자', btn),
+        el('label', { class: 'a-field' }, '버튼을 누르면', linkSel, linkUrl),
+        el('details', {}, el('summary', { class: 'a-muted' }, '영어 화면용 (선택)'),
+          el('label', { class: 'a-field' }, 'Title', tEn), el('label', { class: 'a-field' }, 'Text', bEn), el('label', { class: 'a-field' }, 'Button', btnEn)),
+        el('div', { class: 'a-actions' },
+          el('button', { class: 'a-btn ghost', onclick: () => window.kapaShowPopup && window.kapaShowPopup(cur(), true) }, '미리보기'),
+          el('button', { class: 'a-btn', onclick: save }, '저장')),
+        msg));
+    }
+
     async function notice() {
       view.replaceChildren(loadingEl());
       let s; try { s = await api('adminGetSettings'); } catch (e) { return fail(e); }
@@ -4676,6 +4748,23 @@
       rawCall('setMyLang', memberKey, KAPA_LANG).then(ok => { if (ok) store.set('pc_lang_srv', KAPA_LANG + '|' + memberKey.slice(-12)); }, () => {}); } catch (_) {}
   });
 </script>
+<!--EVPOP--><style>
+/* 홈페이지 오픈 기념 이벤트 팝업 (페이지 열 때, '오늘 하루 보지 않기'로 숨김) */
+.evpop-bg { position: fixed; inset: 0; z-index: 99990; background: rgba(10,14,20,.55); display: flex; align-items: center; justify-content: center; padding: 20px; animation: evfade .2s ease; }
+.evpop { width: min(380px, 100%); background: #fff; color: #161616; border-radius: 22px; padding: 26px 22px 18px; box-shadow: 0 24px 60px rgba(0,0,0,.35); text-align: center; font-family: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; animation: evup .25s ease; }
+.evpop .cup { width: 74px; height: 74px; margin: 0 auto 12px; border-radius: 50%; background: #00704A; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(0,112,74,.35); }
+.evpop .cup svg { width: 42px; height: 42px; }
+.evpop .cup.plain { background: #F4F4F2; box-shadow: none; }
+.evpop h3 { margin: 0 0 10px; font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+.evpop p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.65; color: #333; word-break: keep-all; }
+.evpop p b { color: #00704A; }
+.evpop .go { display: block; width: 100%; margin: 14px 0 8px; padding: 13px; border: 0; border-radius: 12px; background: #00704A; color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; }
+.evpop .row { display: flex; justify-content: space-between; gap: 8px; }
+.evpop .row button { flex: 1; padding: 10px; border: 0; background: none; color: #777; font-size: 13px; font-weight: 600; cursor: pointer; }
+@keyframes evfade { from { opacity: 0; } } @keyframes evup { from { transform: translateY(14px); opacity: 0; } }
+</style>
+<!--EVPOP-END-->
+
 <div style="position:relative;z-index:1;background:#B45309;color:#fff;text-align:center;font:600 13px/1.4 system-ui,sans-serif;padding:8px 12px">테스트 페이지 · 관리자 시험용 (회원에게 공유하지 마세요)</div>
 </body>
 </html>
