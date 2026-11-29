@@ -1466,7 +1466,7 @@
 </div>
 
 <footer class="site-foot">
-  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1128-5</small></span></div>
+  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1128-6</small></span></div>
 </footer>
 
 <script>
@@ -1549,7 +1549,7 @@
       '<div class="row"><button type="button" class="hd">' + (en ? "Don't show today" : '오늘 하루 보지 않기') + '</button><button type="button" class="cl">' + (en ? 'Close' : '닫기') + '</button></div>';
     bg.appendChild(box); document.body.appendChild(bg);
     const close = () => bg.remove();
-    bg.addEventListener('click', e => { if (e.target === bg) close(); });
+    // 바깥(빈 화면)을 눌러도 안 닫힘 → '닫기'나 '오늘 하루 보지 않기'로만
     box.querySelector('.cl').onclick = close;
     box.querySelector('.hd').onclick = () => { if (!preview) try { localStorage.setItem(K, today); } catch (e) {} close(); };
     const go = box.querySelector('.go');
