@@ -167,6 +167,25 @@
   .rf svg { width: 19px; height: 19px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .rf.busy svg { animation: rfspin .8s linear infinite; }
   @keyframes rfspin { to { transform: rotate(360deg); } }
+  /* 안전비행 응원 (좋아요) */
+  .card.hl .fn, .card.hl .rt { padding-right: 96px; }
+  .like { position: absolute; top: 10px; right: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: #E2E8F0; cursor: pointer; -webkit-tap-highlight-color: transparent; min-width: 72px; }
+  .like .lc { position: relative; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid rgba(196,181,253,.55); background: rgba(139,92,246,.10); transition: background .25s, border-color .25s, transform .15s; }
+  .like:active .lc { transform: scale(.9); }
+  .like .lc svg { width: 22px; height: 22px; overflow: visible; }
+  .like .lc path { fill: none; stroke: #DDD6FE; stroke-width: 1.5; stroke-linejoin: round; transition: fill .25s, stroke .25s; }
+  .like.on .lc { border-color: transparent; background: linear-gradient(135deg, #8B5CF6, #EC4899); box-shadow: 0 4px 14px rgba(236,72,153,.4); }
+  .like.on .lc path { fill: #fff; stroke: #fff; }
+  .like .lt { font: 800 10.5px/1 var(--f); letter-spacing: .01em; white-space: nowrap; color: #C4B5FD; }
+  .like.on .lt { color: #F9A8D4; }
+  .like .lt b { font: 900 11.5px/1 var(--mono); margin-left: 3px; color: #fff; }
+  .like.pop .lc { animation: lkpop .45s cubic-bezier(.3,1.6,.5,1); }
+  .like.pop .lc svg { animation: lkoff .9s ease-in-out; }
+  @keyframes lkpop { 0% { transform: scale(.7); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+  @keyframes lkoff { 0% { transform: none; opacity: 1; } 40% { transform: translate(16px,-20px) scale(.6); opacity: 0; } 41% { transform: translate(-14px,16px) scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  .lkfx { position: fixed; z-index: 3000; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none; will-change: transform, opacity; }
+  .lkfx svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 6px rgba(0,0,0,.45)); }
+  .lkplus { position: fixed; z-index: 3000; pointer-events: none; font: 900 14px/1 var(--mono); color: #F9A8D4; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
   .card .etd2 { font: 700 12px/1.3 var(--mono); color: #93C5FD; margin-top: 3px; }
   .note { pointer-events: auto; margin: 6px 12px 0; text-align: center; font: 600 10px/1.45 var(--f); color: #64748B; }
   .note .cr { font-size: 9px; color: #475569; }
@@ -249,7 +268,7 @@
 <div class="dock">
   <div class="cards" id="cards"><div class="empty">불러오는 중…</div></div>
   <div class="bar"><button type="button" class="share" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span>내 비행 공유</span></button><span class="rbtns"><button type="button" class="fit rf" id="rf" aria-label="새로고침"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5"/></svg></button><button type="button" class="fit" id="fit" aria-label="모든 비행 보기">⤢</button></span></div>
-  <p class="note"><span class="ver" data-noi18n>v1128-22</span> · <span id="adsbst" data-noi18n style="color:#F59E0B"></span><span class="cr">Map © Esri · ADS-B: adsb.fi, adsb.lol (ODbL)</span></p>
+  <p class="note"><span class="ver" data-noi18n>v1129-1</span> · <span id="adsbst" data-noi18n style="color:#F59E0B"></span><span class="cr">Map © Esri · ADS-B: adsb.fi, adsb.lol (ODbL)</span></p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -435,6 +454,61 @@
     if (typeof tick === 'function') tick();
     setTimeout(declutter, 0); setTimeout(declutter, 400);
   }
+  // ===== 안전비행 응원 (유튜브 좋아요처럼). 누르면 작은 비행기들이 하트처럼 날아오름 =====
+  const LK_PATH = 'M12 1.6c.8 0 1.3.9 1.3 2.1v5.2l7.9 4.6v2.1l-7.9-2.4v5l2.2 1.7v1.6L12 20.7l-3.5.8v-1.6l2.2-1.7v-5l-7.9 2.4v-2.1l7.9-4.6V3.7c0-1.2.5-2.1 1.3-2.1z';
+  const likeOv = {};   // 누른 뒤 서버 답이 올 때까지 화면에 먼저 보여 줄 값
+  function likeState(f) { const o = likeOv[f.id]; return o ? o : { liked: !!f.liked, likes: f.likes || 0 }; }
+  function likeBtn(f) {
+    const st = likeState(f);
+    const b = el('button', { type: 'button', class: 'like' + (st.liked ? ' on' : ''), 'aria-pressed': st.liked ? 'true' : 'false', 'aria-label': EN ? 'Wish a safe flight' : '안전비행 응원' });
+    b.innerHTML = '<span class="lc"><svg viewBox="0 0 24 24"><path d="' + LK_PATH + '" transform="rotate(45 12 12)"/></svg></span><span class="lt" data-noi18n>' + (EN ? 'Safe flight' : '안전비행') + (st.likes ? '<b>' + st.likes + '</b>' : '') + '</span>';
+    b.addEventListener('click', e => { e.stopPropagation(); likeTap(f, b); });
+    return b;
+  }
+  async function likeTap(f, b) {
+    if (!key) { showLogin(); return; }
+    const cur = likeState(f), on = !cur.liked, prev = { liked: cur.liked, likes: cur.likes };
+    likeOv[f.id] = { liked: on, likes: Math.max(0, cur.likes + (on ? 1 : -1)) };
+    const nb = likeBtn(f); b.replaceWith(nb);
+    if (on) { nb.classList.add('pop'); likeBurst(nb); try { navigator.vibrate && navigator.vibrate(25); } catch (_) {} }
+    try {
+      const r = await call('likeFlight', key, f.id, on);
+      f.liked = r.liked; f.likes = r.likes; delete likeOv[f.id];
+      const g = data && data.flights && data.flights.find(x => x.id === f.id); if (g) { g.liked = r.liked; g.likes = r.likes; }
+    } catch (e) {
+      delete likeOv[f.id]; f.liked = prev.liked; f.likes = prev.likes;
+      if (e.message !== '__auth') $('msg').textContent = e.message;
+      const cur2 = document.querySelector('.card[data-id="' + f.id + '"] .like'); if (cur2) cur2.replaceWith(likeBtn(f));
+      return;
+    }
+    const cur2 = document.querySelector('.card[data-id="' + f.id + '"] .like');
+    if (cur2 && !cur2.classList.contains('pop')) cur2.replaceWith(likeBtn(f));
+  }
+  // 버튼에서 작은 비행기 여러 대가 구불구불 위로 날아가며 사라짐 (유튜브 라이브 하트처럼)
+  function likeBurst(b) {
+    const r = b.querySelector('.lc').getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
+    const cols = ['#F472B6', '#C084FC', '#A78BFA', '#38BDF8', '#FBBF24', '#FB7185'];
+    const N = 9;
+    for (let i = 0; i < N; i++) {
+      const d = el('div', { class: 'lkfx' }); d.innerHTML = '<svg viewBox="0 0 24 24"><path fill="' + cols[i % cols.length] + '" stroke="rgba(255,255,255,.85)" stroke-width=".8" d="' + LK_PATH + '"/></svg>';
+      document.body.append(d);
+      const H = 150 + Math.random() * 130, side = (Math.random() - .5) * 2, amp = 14 + Math.random() * 22, wav = 1 + Math.random() * 1.2, ph = Math.random() * Math.PI * 2;
+      const sc = .65 + Math.random() * .55, steps = 16, kf = [];
+      const P = t => [side * 34 * t + amp * Math.sin(ph + t * Math.PI * 2 * wav) - amp * Math.sin(ph), -H * (1 - Math.pow(1 - t, 1.6))];
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps, [x, y] = P(t), [x2, y2] = P(Math.min(1, t + .02)), [x1, y1] = P(Math.max(0, t - .02));
+        const ang = Math.atan2(x2 - x1, -(y2 - y1)) * 180 / Math.PI;
+        const s2 = t < .15 ? sc * (.3 + t / .15 * .7) : sc;
+        kf.push({ transform: 'translate(' + (x0 + x).toFixed(1) + 'px,' + (y0 + y).toFixed(1) + 'px) rotate(' + ang.toFixed(1) + 'deg) scale(' + s2.toFixed(2) + ')', opacity: t < .7 ? 1 : (1 - t) / .3 });
+      }
+      const a = d.animate(kf, { duration: 1300 + Math.random() * 700, delay: i * 70, easing: 'linear', fill: 'both' });
+      a.onfinish = () => d.remove(); setTimeout(() => d.remove(), 3500);
+    }
+    const p = el('div', { class: 'lkplus' }, '+1'); document.body.append(p);
+    p.style.left = (x0 + 18) + 'px'; p.style.top = (y0 - 26) + 'px';
+    const a = p.animate([{ transform: 'translateY(0)', opacity: 0 }, { transform: 'translateY(-8px)', opacity: 1, offset: .2 }, { transform: 'translateY(-34px)', opacity: 0 }], { duration: 1000, easing: 'ease-out', fill: 'both' });
+    a.onfinish = () => p.remove();
+  }
   function drawCards(fl, now) {
     const box = $('cards'), keep = box.scrollLeft; box.innerHTML = '';
     { const n = fl.filter(f => f.pos && !f.landed && !f.other).length; $('cnt').textContent = n ? n + '편' : ''; }   // 지금 위치가 잡힌 비행만
@@ -449,7 +523,8 @@
         el('div', { class: 'who2' }, who(f), el('span', {}, ' · ' + dayTxt(f.date))),
         f.etd && !/ETD/.test(s) ? el('div', { class: 'etd2', 'data-noi18n': '' }, etdTxt(f)) : null,   // 상태 칸에 ETD가 있으면(출발 전) 한 번만
         el('div', { class: 'foot' }, el('div', { class: 'st ' + k }, s), f.mine ? el('button', { type: 'button', class: 'stop' }, '공유 끝내기') : null));
-      c.addEventListener('click', e => { if (e.target.classList.contains('stop')) { stop(f); return; } pick(f.id, true); });
+      if ('likes' in f) { c.classList.add('hl'); c.append(likeBtn(f)); }   // 서버가 응원 기능을 알 때만 (라이브 서버는 아직 없음)
+      c.addEventListener('click', e => { if (e.target.classList.contains('stop')) { stop(f); return; } if (e.target.closest('.like')) return; pick(f.id, true); });
       box.append(c);
     });
     // 15초마다 새로 그려도 보던 자리 그대로 (고른 비행은 가운데)
