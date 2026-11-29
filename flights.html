@@ -80,6 +80,7 @@
   document.addEventListener('DOMContentLoaded', function () { walk(document.body); });
 })();
 </script><!--I18N-END-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#060B18">
@@ -250,6 +251,79 @@
   .sheet .bt .ok.busy { opacity: .85; cursor: wait; }
   .spin { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid rgba(28,19,0,.25); border-top-color: var(--me-ink); animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  /* ===== 비행 등록 · 내 비행 창 (밝은 크림톤, 검정 알약 탭) ===== */
+  .sheet.lite { --f: 'Figtree', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif; font-family: var(--f); background: #FFFFFF; color: #1E1E1C; border: 0; box-shadow: 0 -10px 40px rgba(0,0,0,.35); padding-top: 18px; }
+  .sheet.lite::before { content: ''; display: block; width: 38px; height: 5px; border-radius: 999px; background: #DDDDDA; margin: -6px auto 14px; }
+  .sheet.lite label { color: #1E1E1C; font: 700 13px/1.3 var(--f); letter-spacing: 0; margin: 16px 0 7px; }
+  .sheet.lite input { height: 50px; background: #F7F7F5; border: 1px solid #EAEAE7; border-radius: 14px; color: #1E1E1C; font: 700 17px/1.2 var(--f); letter-spacing: .02em; color-scheme: light; }
+  .sheet.lite input::placeholder { color: #B3B3AE; font: 500 15px/1.2 var(--f); }
+  .sheet.lite input:focus { border-color: #1F1F1F; box-shadow: 0 0 0 3px rgba(31,31,31,.08); }
+  .sheet.lite .look { height: 50px; border-radius: 999px; background: #1F1F1F; color: #fff; padding: 0 16px; font: 700 14px/1 var(--f); }
+  .sheet.lite .legs .lg { background: #fff; border: 1px solid #EAEAE7; color: #1E1E1C; border-radius: 999px; font: 700 14px/1 var(--f); }
+  .sheet.lite .legs .lg.on { background: #1F1F1F; border-color: #1F1F1F; color: #fff; }
+  .sheet.lite .legs .msg2, .sheet.lite .sub { color: #75706A; }
+  .sheet.lite .zout { background: transparent; border: 1px dashed #D6D6D2; color: #1E1E1C; border-radius: 14px; }
+  .sheet.lite .err { color: #B42318; }
+  .sheet.lite .bt button { border-radius: 999px; padding: 15px; font: 700 15px/1 var(--f); border: 1px solid #D6D6D2; color: #1E1E1C; background: transparent; }
+  .sheet.lite .bt .ok { background: #1F1F1F; border-color: #1F1F1F; color: #fff; }
+  .sheet.lite .spin { border-color: rgba(255,255,255,.3); border-top-color: #fff; }
+  .stabs { display: grid; grid-template-columns: 1fr 1fr; padding: 5px; margin: 0 0 6px; border-radius: 999px; background: #F2F2F0; }
+  .stabs button { padding: 12px 8px; border: 0; border-radius: 999px; background: transparent; color: #3A3734; font: 700 15px/1 var(--f); letter-spacing: -.01em; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: background .2s, color .2s; }
+  .stabs button.on { background: #1F1F1F; color: #fff; }
+  .stabs button i { font-style: normal; min-width: 19px; height: 19px; padding: 0 5px; display: inline-grid; place-items: center; border-radius: 999px; background: #DCDCD8; color: #1F1F1F; font: 800 11px/1 var(--f); }
+  .stabs button.on i { background: rgba(255,255,255,.2); color: #fff; }
+  .myf-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 2px; font: 500 12.5px/1.3 var(--f); color: #75706A; }
+  .myf-top .live { display: inline-flex; align-items: center; gap: 7px; }
+  .myf-top .live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #1E9E5A; animation: pulse 2s infinite; }
+  .myf-top button { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid #EAEAE7; background: #fff; color: #1F1F1F; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .myf-top button.busy svg { animation: rfspin .8s linear infinite; }
+  .myf-top svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .mr { padding: 20px 2px; border-bottom: 1px solid #EAEAE7; }
+  .mr:last-child { border-bottom: 0; }
+  .mr-d { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .mr-d b { font: 700 17px/1.2 var(--f); letter-spacing: -.01em; color: #1E1E1C; }
+  .mr-d b span { font-weight: 500; font-size: 14.5px; color: #75706A; margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .mr-d em { font-style: normal; font: 600 13px/1 var(--f); color: #75706A; white-space: nowrap; }
+  .mr-d em.soon { color: #B45309; } .mr-d em.air { color: #1E7B4F; }
+  .mr-b { margin-top: 14px; display: grid; grid-template-columns: 72px 1fr; gap: 16px; align-items: start; }
+  .mr-t { width: 72px; height: 72px; border-radius: 18px; background: #F4F4F2; display: grid; place-items: center; }
+  .mr-t svg { width: 30px; height: 30px; transform: rotate(45deg); }
+  .mr-t path { fill: #1F1F1F; }
+  .mr-t.has { background: #FBEFD6; } .mr-t.has path { fill: #B45309; }
+  .mr-i { min-width: 0; }
+  .mr-i h3 { margin: 2px 0 0; font: 700 19px/1.25 var(--f); letter-spacing: -.01em; color: #1E1E1C; }
+  .mr-i .l { margin-top: 4px; font: 500 15px/1.45 var(--f); color: #6A655F; font-variant-numeric: tabular-nums; }
+  .mr-i .ed { margin-top: 10px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .mr-i .ed b { font: 800 26px/1 var(--f); letter-spacing: -.02em; color: #1E1E1C; font-variant-numeric: tabular-nums; }
+  .mr-i .ed .k { font: 700 11.5px/1 var(--f); letter-spacing: .08em; color: #B45309; }
+  .mr-i .ed .dl { padding: 4px 9px; border-radius: 999px; background: #FBEFD6; color: #92400E; font: 700 12.5px/1 var(--f); }
+  .mr-i .ed2 { margin-top: 4px; font: 500 13px/1.45 var(--f); color: #75706A; }
+  .mr-i .no { margin-top: 10px; font: 600 14.5px/1.4 var(--f); color: #3A3734; }
+  .mr-i .no small { display: block; font: 500 12.5px/1.45 var(--f); color: #8A847C; margin-top: 1px; }
+  .nas { margin-top: 12px; display: grid; gap: 7px; }
+  .nas div { display: flex; align-items: flex-start; gap: 8px; font: 500 13.5px/1.45 var(--f); color: #3A3734; }
+  .nas div::before { content: ''; flex: 0 0 auto; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: #B3B3AE; }
+  .nas div.bad::before { background: #D92D20; } .nas div.warn::before { background: #E5A00D; } .nas div.ok::before { background: #1E9E5A; }
+  .nas div.ok { color: #75706A; }
+  .nas div b { font-weight: 700; }
+  .nas div i { font-style: normal; color: #8A847C; }
+  .mr-a { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #EAEAE7; }
+  /* 공유 켜기/끄기 스위치 */
+  .sw { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 14px 16px; border-radius: 18px; background: #F7F7F5; border: 1px solid #EAEAE7; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .sw .tx { flex: 1; min-width: 0; }
+  .sw .tx b { display: block; font: 700 15px/1.3 var(--f); color: #1E1E1C; }
+  .sw .tx span { display: block; margin-top: 2px; font: 500 12.5px/1.4 var(--f); color: #8A847C; }
+  .sw input { display: none !important; }
+  .sw .tg { flex: 0 0 auto; position: relative; width: 50px; height: 30px; border-radius: 999px; background: #DCDCD8; transition: background .2s; }
+  .sw .tg::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s cubic-bezier(.3,.7,.4,1); }
+  .sw input:checked + .tg { background: #1F1F1F; }
+  .sw input:checked + .tg::after { transform: translateX(20px); }
+  .sw.busy { opacity: .6; pointer-events: none; }
+  .mr .sw { margin-top: 0; padding: 0; border: 0; background: transparent; }
+  .mr .sw .tx b { font-size: 14px; font-weight: 600; }
+  .mr .sw .tx span { display: none; }
+  .pv { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px; background: rgba(148,163,184,.14); color: #CBD5E1; font: 700 11px/1 var(--f); }
+  .myf-empty { padding: 36px 12px; text-align: center; color: #75706A; font: 600 15px/1.55 var(--f); }
   .sheet .err { color: #FCA5A5; font: 700 13px/1.4 var(--f); margin: 10px 0 0; }
   .sheet .err:empty { display: none; }
   .login { position: fixed; z-index: 900; left: 12px; right: 12px; top: 28%; max-width: 420px; margin: 0 auto; padding: 18px; background: #0E172E; border: 1px solid var(--line); border-radius: 20px; }
@@ -268,7 +342,7 @@
 <div class="dock">
   <div class="cards" id="cards"><div class="empty">불러오는 중…</div></div>
   <div class="bar"><button type="button" class="share" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span>내 비행 공유</span></button><span class="rbtns"><button type="button" class="fit rf" id="rf" aria-label="새로고침"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5"/></svg></button><button type="button" class="fit" id="fit" aria-label="모든 비행 보기">⤢</button></span></div>
-  <p class="note"><span class="ver" data-noi18n>v1129-1</span> · <span id="adsbst" data-noi18n style="color:#F59E0B"></span><span class="cr">Map © Esri · ADS-B: adsb.fi, adsb.lol (ODbL)</span></p>
+  <p class="note"><span class="ver" data-noi18n>v1130-6</span> · <span id="adsbst" data-noi18n style="color:#F59E0B"></span><span class="cr">Map © Esri · ADS-B: adsb.fi, adsb.lol (ODbL)</span></p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -280,6 +354,7 @@
   const API_URL = TEST_SRV ? 'https://script.google.com/macros/s/AKfycbxM8aE3mSczAAv6SxyngKNPxyeY7q0Mw4QF1-F-GGvnxpNXEpURJsOaolXf7S1DHuU/exec'
     : 'https://script.google.com/macros/s/AKfycby_cDEdgHNx7PP_5s7dBLfNPRNkZ6OATtkhmPcPCxG2i3W_DXubtlhyZ5i2eS2yvAOQ/exec';
   const EN = window.KAPA_LANG === 'en';
+  const L2 = (ko, en) => EN ? en : ko;
   const store = { get(k) { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } }, set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (_) {} } };
   let key = store.get('pc_key');
   const $ = id => document.getElementById(id);
@@ -522,7 +597,7 @@
         f.from || f.to ? el('div', { class: 'rt' }, f.from || '—', el('i', {}), (f.via && f.via.length ? f.via.join(' · ') + ' · ' : '') + (f.to || '—')) : null,
         el('div', { class: 'who2' }, who(f), el('span', {}, ' · ' + dayTxt(f.date))),
         f.etd && !/ETD/.test(s) ? el('div', { class: 'etd2', 'data-noi18n': '' }, etdTxt(f)) : null,   // 상태 칸에 ETD가 있으면(출발 전) 한 번만
-        el('div', { class: 'foot' }, el('div', { class: 'st ' + k }, s), f.mine ? el('button', { type: 'button', class: 'stop' }, '공유 끝내기') : null));
+        el('div', { class: 'foot' }, el('div', { class: 'st ' + k }, s), f.priv ? el('span', { class: 'pv', 'data-noi18n': '' }, L2('🔒 나만 보기', '🔒 Only me')) : null, f.mine ? el('button', { type: 'button', class: 'stop' }, '공유 끝내기') : null));
       if ('likes' in f) { c.classList.add('hl'); c.append(likeBtn(f)); }   // 서버가 응원 기능을 알 때만 (라이브 서버는 아직 없음)
       c.addEventListener('click', e => { if (e.target.classList.contains('stop')) { stop(f); return; } if (e.target.closest('.like')) return; pick(f.id, true); });
       box.append(c);
@@ -695,6 +770,19 @@
     try { data = await call('stopFlight', key, f.id); draw(); } catch (e) { if (e.message !== '__auth') $('msg').textContent = e.message; }
   }
   const pad = n => String(n).padStart(2, '0'), today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  // 스위치: 켜짐 = 회원들에게 공유, 꺼짐 = 나만 보기
+  function shareSwitch(on, onChange) {
+    const inp = el('input', { type: 'checkbox' }); inp.checked = on;
+    const t1 = el('b', {}), t2 = el('span', {});
+    const paint = () => { t1.textContent = inp.checked ? L2('👥 회원들에게 공유', '👥 Shared with members') : L2('🔒 나만 보기', '🔒 Only me');
+      t2.textContent = inp.checked ? L2('지도에서 회원들이 내 비행을 볼 수 있어요', 'Members can see your flight on the map') : L2('다른 회원에겐 안 보여요 · EDCT·지연은 내 비행 탭에서', 'Hidden from members · EDCT & delays in My Flights'); };
+    const w = el('div', { class: 'sw', role: 'switch', tabindex: '0', 'data-noi18n': '' }, el('div', { class: 'tx' }, t1, t2), inp, el('span', { class: 'tg' }));
+    const flip = () => { inp.checked = !inp.checked; w.setAttribute('aria-checked', String(inp.checked)); inp.dispatchEvent(new Event('change')); };
+    w.addEventListener('click', flip); w.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
+    w.setAttribute('aria-checked', String(on));
+    inp.addEventListener('change', () => { paint(); onChange && onChange(inp.checked, w, inp, paint); });
+    paint(); w.inp = inp; return w;
+  }
   function openShare() {
     if (!key) { showLogin(); return; }
     const inp = (ph, lab, max) => el('input', { placeholder: ph, 'aria-label': lab, maxlength: max, autocapitalize: 'characters', autocomplete: 'off', spellcheck: 'false' });
@@ -743,11 +831,13 @@
       showZ();
     }
     setTimeout(() => { fr.addEventListener('input', () => { if (fr.value.trim().length >= 3) findTz(); }); fr.addEventListener('blur', findTz); et.addEventListener('input', showZ); dt.addEventListener('input', showZ); }, 0);
-    const err = el('p', { class: 'err' }), ok = el('button', { type: 'button', class: 'ok' }, '공유하기');
+    const okTxt = () => pub.inp.checked ? L2('공유하기', 'Share') : L2('등록하기', 'Save');
+    const err = el('p', { class: 'err' }), ok = el('button', { type: 'button', class: 'ok', 'data-noi18n': '' }, L2('공유하기', 'Share'));
+    const pub = shareSwitch(true, () => { if (!ok.disabled) ok.textContent = okTxt(); });
     const close = () => ov.remove();
     const send = async () => {
       if (ok.disabled) return;
-      const busy = on => { ok.disabled = on; ok.classList.toggle('busy', on); ok.innerHTML = ''; ok.append(on ? el('span', { class: 'spin' }) : '', on ? '공유하는 중…' : '공유하기'); [fl, dt, et, fr, to].forEach(i => { i.disabled = on; }); };
+      const busy = on => { ok.disabled = on; ok.classList.toggle('busy', on); ok.innerHTML = ''; ok.append(on ? el('span', { class: 'spin' }) : '', on ? L2('저장하는 중…', 'Saving…') : okTxt()); [fl, dt, et, fr, to].forEach(i => { i.disabled = on; }); };
       if (!fl.value.trim()) { err.textContent = '콜사인을 넣어 주세요. (예: UAL2312)'; return; }
       if (!dt.value) { err.textContent = '날짜를 골라 주세요.'; return; }
       if (!et.value) { err.textContent = 'ETD를 넣어 주세요.'; return; }
@@ -756,22 +846,106 @@
       if (fr.value.trim().toUpperCase() !== tzFor) await findTz();   // 출발 공항 시간대를 먼저
       const [y, m, d] = dt.value.split('-').map(Number), etd = etdMs(), etdL = et.value.replace(':', '') + ' ' + (tz ? tz.abbr : '');
       if (etd + 20 * 3600e3 < Date.now()) { err.textContent = '이미 지난 시각이에요.'; busy(false); return; }
-      try { data = await call('shareFlight', key, { flight: fl.value, callsign: '', from: fr.value, to: to.value, date: dt.value, startAt: Date.UTC(y, m - 1, d) - offMin() * 60000, etd, etdL }); close(); fitted = false; draw(); }
+      try { data = await call('shareFlight', key, { flight: fl.value, callsign: '', from: fr.value, to: to.value, date: dt.value, startAt: Date.UTC(y, m - 1, d) - offMin() * 60000, etd, etdL, priv: !pub.inp.checked }); close(); fitted = false; draw(); }
       catch (e) { if (e.message !== '__auth') err.textContent = e.message; busy(false); }
     };
-    const sheet = el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true' },
-      el('h2', {}, '✈️ 내 비행 공유'),
+    const myN = ((data && data.flights) || []).filter(f => f.mine && !f.landed).length;
+    const tShare = el('button', { type: 'button', 'data-noi18n': '' }, EN ? 'Add flight' : '비행 등록'), tMy = el('button', { type: 'button', 'data-noi18n': '' }, EN ? 'My Flights' : '내 비행', myN ? el('i', {}, String(myN)) : null);
+    const myPanel = el('div', { hidden: '' });
+    const sharePanel = el('div', {},
       el('div', { class: 'row3' }, el('div', {}, el('label', {}, 'ATC 콜사인'), fl), look, el('div', {}, el('label', {}, '날짜'), dt)),
       legs,
       el('div', { class: 'row' }, el('div', {}, el('label', {}, '출발'), fr), el('div', {}, el('label', {}, '도착'), to)),
       el('div', { class: 'row' }, el('div', {}, el('label', { id: 'etd-l' }, 'ETD'), et), el('div', { class: 'zbox' }, el('label', {}, 'Zulu'), zOut)),
-      tzHint,
+      tzHint, pub,
       err, el('div', { class: 'bt' }, el('button', { type: 'button', onclick: close }, '취소'), ok));
+    const sheet = el('div', { class: 'sheet lite', role: 'dialog', 'aria-modal': 'true' }, el('div', { class: 'stabs' }, tShare, tMy), sharePanel, myPanel);
+    let myTimer = 0;
+    const tab = which => { const my = which === 'my'; tShare.classList.toggle('on', !my); tMy.classList.toggle('on', my); sharePanel.hidden = my; myPanel.hidden = !my;
+      clearInterval(myTimer); if (my) { myFlights(myPanel); myTimer = setInterval(() => { if (!document.body.contains(myPanel)) return clearInterval(myTimer); if (!document.hidden && !myPanel.hidden) myFlights(myPanel, true); }, 60000); } };
+    tShare.addEventListener('click', () => tab('share')); tMy.addEventListener('click', () => tab('my'));
     ok.addEventListener('click', send);
     [fr, to].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') send(); }));
     const ov = el('div', { class: 'ov' }, sheet);
     ov.addEventListener('click', e => { if (e.target === ov) close(); });
-    document.body.append(ov); setTimeout(() => fl.focus(), 50);
+    document.body.append(ov);
+    if (myN && openShare.tab !== 'share') tab('my'); else { tab('share'); setTimeout(() => fl.focus(), 50); }
+    openShare.tab = '';
+  }
+  // ===== 내 비행 탭: EDCT(FAA 공개 조회) + 출발·도착 공항 FAA 지연(GDP·그라운드 스톱). 열어 두면 1분마다 새로 =====
+  async function myFlights(box, quiet) {
+    const btn = box.querySelector('.myf-top button');
+    if (btn) btn.classList.add('busy');
+    if (!quiet && !box.childElementCount) box.append(el('div', { class: 'myf-empty' }, L2('불러오는 중…', 'Loading…')));
+    let r;
+    try { r = await call('getMyEdct', key); }
+    catch (e) { if (btn) btn.classList.remove('busy'); if (e.message !== '__auth' && !box.querySelector('.mf')) { box.innerHTML = ''; box.append(el('div', { class: 'myf-empty' }, e.message)); } return; }
+    box.innerHTML = '';
+    const hm = ms => new Date(ms).toLocaleTimeString(EN ? 'en-US' : 'ko-KR', { hour: 'numeric', minute: '2-digit' });
+    const dur = m => { m = Math.round(Math.abs(m)); const h = Math.floor(m / 60), mm = m % 60; return (h ? h + (EN ? 'h ' : '시간 ') : '') + (mm || !h ? mm + (EN ? 'm' : '분') : '').trim(); };
+    const rb = el('button', { type: 'button', 'aria-label': L2('새로고침', 'Refresh') }); rb.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';
+    rb.addEventListener('click', () => myFlights(box, true));
+    box.append(el('div', { class: 'myf-top', 'data-noi18n': '' }, el('span', { class: 'live' }, L2('실시간 · ', 'Live · ') + hm(r.at) + L2(' 업데이트', ' updated')), rb));
+    if (!r.flights.length) { box.append(el('div', { class: 'myf-empty', 'data-noi18n': '' }, L2('공유 중인 내 비행이 없어요.', 'No shared flights yet.'), el('br'), el('span', { style: 'font-size:12.5px;color:#64748B' }, L2('‘공유하기’에서 등록하면 EDCT와 FAA 지연을 자동으로 확인해요.', 'Share a flight and we\'ll watch its EDCT and FAA delays.')))); return; }
+    const now = Date.now() + clockOff;
+    const PL = '<svg viewBox="0 0 24 24"><path d="' + LK_PATH + '"/></svg>';
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], DK = ['일', '월', '화', '수', '목', '금', '토'];
+    const dayHd = d => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return ''; const [y, mo, dd] = d.split('-').map(Number), w = new Date(y, mo - 1, dd).getDay();
+      return EN ? DW[w] + ', ' + MON[mo - 1] + ' ' + dd : mo + '월 ' + dd + '일 (' + DK[w] + ')'; };
+    r.flights.forEach(m => {
+      const f = ((data && data.flights) || []).find(x => x.id === m.id);
+      let when = '', wc = '';
+      if (m.why === 'landed' || (f && f.landed)) when = L2('도착', 'Landed');
+      else if (m.why === 'air' || (f && f.pos && !f.pos.ground)) { when = L2('비행 중', 'In flight'); wc = 'air'; }
+      else if (m.etd) { const d = (m.etd - now) / 60000; when = d >= 0 ? (EN ? 'in ' + dur(d) : dur(d) + ' 후') : (EN ? dur(d) + ' past ETD' : 'ETD ' + dur(d) + ' 지남'); if (d < 90) wc = 'soon'; }
+      const etdLoc = m.etdL ? m.etdL.trim().replace(/^(\d{2})(\d{2})/, '$1:$2') : '';
+      const e = m.edct, has = !!(e && e.ok && e.has);
+      const tile = el('div', { class: 'mr-t' + (has ? ' has' : '') }); tile.innerHTML = PL;
+      const info = el('div', { class: 'mr-i' },
+        el('h3', {}, (m.from || '—') + ' → ' + (m.to || '—')),
+        el('div', { class: 'l' }, m.flight + (m.etd ? ' · ETD ' + zTime(m.etd) : '')));
+      if (has) {
+        const late = e.time && m.etd ? Math.round((e.time - m.etd) / 60000) : null, z = e.time ? new Date(e.time) : null;
+        info.append(el('div', { class: 'ed' }, el('span', { class: 'k' }, 'EDCT'),
+            el('b', {}, z ? String(z.getUTCHours()).padStart(2, '0') + String(z.getUTCMinutes()).padStart(2, '0') + 'Z' : '—'),
+            late !== null && late > 0 ? el('span', { class: 'dl' }, '+' + dur(late)) : null),
+          el('div', { class: 'ed2' }, (e.time ? hm(e.time) + L2(' 내 폰 시간', ' your time') : ''),
+            e.src === 'aadc' ? el('div', {}, L2('통제 도착 ', 'Controlled arrival ') + zTime(e.cta) + L2(' − 비행 ', ' − ETE ') + e.ete + L2('분 · FAA 도착 수요표 기준 추정', ' min · estimated from FAA AADC')) : null,
+            el('div', {}, L2('바뀔 수 있어요 · 출발 45분 전 다시 확인', 'May change · recheck ~45 min before')), !e.time && e.text ? el('div', {}, e.text) : null));
+      } else {
+        const msg = m.why === 'landed' ? L2('도착했어요', 'Landed') : m.why === 'air' ? L2('이륙했어요', 'Airborne')
+          : m.why === 'early' ? L2('EDCT 확인 전', 'EDCT not checked yet') : m.why === 'noroute' ? L2('출발·도착이 필요해요', 'Needs From/To')
+          : e && !e.ok ? L2('EDCT 조회 실패', 'EDCT lookup failed') : L2('발행된 EDCT 없음', 'No EDCT issued');
+        const sub = m.why === 'early' ? L2('ETD 8시간 전부터 자동으로 확인해요', 'Checked automatically from 8 h before ETD')
+          : m.why === 'air' ? L2('이륙해서 확인을 멈췄어요', 'Stopped checking after takeoff')
+          : e && !e.ok ? L2('잠시 뒤 다시 확인해요', 'Retrying shortly')
+          : m.fr ? L2('FAA 기록 · ', 'FAA record · ') + [m.fr.etd ? 'ETD ' + zTime(m.fr.etd.t) : '', m.fr.eta ? 'ETA ' + zTime(m.fr.eta.t) : ''].filter(Boolean).join(' · ') + L2(' · GDP 통제 없음', ' · not controlled')
+          : e && e.ok && e.src === 'na' ? L2('작은 공항이라 FAA 통제 정보가 없어요', 'Not a major FAA airport — no flow-control data')
+          : e && e.ok ? L2('FAA 도착 수요표에 아직 없어요 (주요 공항만 · 출발 가까워지면 잡혀요)', 'Not in FAA arrival list yet (major airports only)') : '';
+        info.append(el('div', { class: 'no' }, msg, sub ? el('small', {}, sub) : null));
+      }
+      const nas = el('div', { class: 'nas' }); let any = false;
+      const row = (cls, ap, txt, why) => { any = true; nas.append(el('div', { class: cls }, el('span', {}, el('b', {}, ap), ' ' + txt, why ? el('i', {}, ' · ' + why) : null))); };
+      [['from', m.from], ['to', m.to]].forEach(([k, ap]) => {
+        const n = m.nas && m.nas[k]; if (!n || !ap) return;
+        if (n.gs) row('bad', ap, L2('그라운드 스톱', 'ground stop') + (n.gs.end ? ' · ' + L2('해제 ', 'until ') + n.gs.end : ''), n.gs.reason);
+        if (n.gdp) row('warn', ap, 'GDP · ' + L2('평균 ', 'avg ') + n.gdp.avg + ' · ' + L2('최대 ', 'max ') + n.gdp.max, n.gdp.reason);
+        ['dep', 'arr'].forEach(t => { const d = n[t]; if (d) row('warn', ap, (t === 'dep' ? L2('출발 지연 ', 'departure delay ') : L2('도착 지연 ', 'arrival delay ')) + d.min + '–' + d.max, d.reason); });
+      });
+      if (!any && !r.nasErr && (m.from || m.to)) nas.append(el('div', { class: 'ok' }, el('span', {}, L2('FAA 지연 없음', 'No FAA delays'))));
+      if (r.nasErr) nas.append(el('div', {}, el('span', {}, L2('FAA 지연 정보를 못 받았어요', 'Couldn\'t load FAA delay info'))));
+      info.append(nas);
+      const sw = shareSwitch(!m.priv, async (on, w, inp, paint) => {
+        w.classList.add('busy');
+        try { await call('setFlightShare', key, m.id, !on); m.priv = !on; const g = data && data.flights && data.flights.find(x => x.id === m.id); if (g) g.priv = !on; load(true); }
+        catch (err2) { inp.checked = !on; paint(); if (err2.message !== '__auth') alert(err2.message); }
+        finally { w.classList.remove('busy'); }
+      });
+      info.append(el('div', { class: 'mr-a' }, sw));
+      box.append(el('div', { class: 'mr', 'data-noi18n': '' },
+        el('div', { class: 'mr-d' }, el('b', {}, dayHd(m.date), etdLoc ? el('span', {}, etdLoc) : null), el('em', { class: wc }, when)),
+        el('div', { class: 'mr-b' }, tile, info)));
+    });
   }
   $('share').addEventListener('click', openShare);
   $('fit').addEventListener('click', fitAll);
