@@ -105,6 +105,8 @@
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font: 800 13.5px/1 var(--f); letter-spacing: .01em; }
   .pill small { font: 700 11.5px/1 var(--f); color: var(--muted); }
   button.pill { color: var(--ink); cursor: pointer; }
+  .zclk { font: 700 11px/1 var(--mono); color: #CBD5E1; letter-spacing: .04em; padding: 5px 8px; border-radius: 999px; background: rgba(12,20,40,.72); border: 1px solid var(--line); font-variant-numeric: tabular-nums; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .zclk:empty { display: none; }
   .pill .chev { font-size: 17px; line-height: 1; color: var(--ink); margin-left: 2px; transition: transform .2s; }
   .pill[aria-expanded="true"] .chev { transform: rotate(180deg); }
   /* 비행 목록 (알약을 누르면 열림): 예정 · 운항 중 · 도착 */
@@ -342,12 +344,12 @@
 <body>
 <div id="map"></div>
 <div class="alt-leg" id="altleg"></div>
-<div class="top"><button type="button" class="pill" id="pill" aria-expanded="false"><span class="dot"></span>실시간 비행 <small id="cnt"></small><span class="chev" aria-hidden="true">▾</span></button><div class="msg" id="msg"></div></div>
+<div class="top"><button type="button" class="pill" id="pill" aria-expanded="false"><span class="dot"></span>실시간 비행 <small id="cnt"></small><span class="chev" aria-hidden="true">▾</span></button><span class="zclk" id="zclk" data-noi18n></span><div class="msg" id="msg"></div></div>
 <div class="fmenu" id="fmenu" hidden></div>
 <div class="dock">
   <div class="cards" id="cards"><div class="empty">불러오는 중…</div></div>
   <div class="bar"><button type="button" class="share" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span>내 비행 공유</span></button><span class="rbtns"><button type="button" class="fit rf" id="rf" aria-label="새로고침"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5"/></svg></button><button type="button" class="fit" id="fit" aria-label="모든 비행 보기">⤢</button></span></div>
-  <p class="note"><span class="ver" data-noi18n>v1130-8</span> · <span id="adsbst" data-noi18n style="color:#F59E0B"></span><span class="cr">Map © Esri · ADS-B: adsb.fi, adsb.lol (ODbL)</span></p>
+  <p class="note"><span class="ver" data-noi18n>v1130-9</span> · <span id="adsbst" data-noi18n style="color:#F59E0B"></span><span class="cr">Map © Esri · ADS-B: adsb.fi, adsb.lol (ODbL)</span></p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -959,6 +961,8 @@
   $('rf').addEventListener('click', async () => { const b = $('rf'); if (b.classList.contains('busy')) return; b.classList.add('busy');
     try { await load(); if (sel) delete trk[sel], await loadTrack(sel); } finally { setTimeout(() => b.classList.remove('busy'), 300); } });
   load();
+  // 위 알약 옆 Zulu 시계 (서버 시간 기준, 10초마다)
+  { const zc = $('zclk'); const zt = () => { const d = new Date(Date.now() + (clockOff || 0)); zc.textContent = String(d.getUTCHours()).padStart(2, '0') + String(d.getUTCMinutes()).padStart(2, '0') + 'Z'; }; zt(); setInterval(zt, 10000); }
 
   // 15초마다 새로 (화면을 보고 있을 때만). 서버가 그날 요청을 많이 썼으면(slow) 60초마다
   setInterval(() => { const gap = data && data.slow ? 60000 : 15000;
