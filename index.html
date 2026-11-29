@@ -1384,7 +1384,7 @@
 </div>
 
 <footer class="site-foot">
-  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><small id="ver-tag" style="opacity:.45;margin-left:10px">v1128-L5</small></span></div>
+  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><small id="ver-tag" style="opacity:.45;margin-left:10px">v1129-L1</small></span></div>
 </footer>
 
 <script>
@@ -1496,7 +1496,7 @@
         const r = await fetch(location.pathname + '?vchk=' + Date.now(), { cache: 'no-store' });
         if (!r.ok) return;
         const m = (await r.text()).match(/id="ver-tag"[^>]*>([^<]+)</), v = m && m[1].trim();
-        if (v && v !== mine) { if (typing()) banner(); else location.reload(); }
+        if (v && v !== mine) { try { await fetch(location.pathname, { cache: 'reload' }); } catch (_) {} if (typing()) banner(); else location.reload(); }
       } catch (e) {} finally { busy = false; }
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
@@ -1942,7 +1942,8 @@
   }, true);
   (function refreshButton() {
     if (GAS) return;
-    if (/[?&]r=\d+/.test(location.search)) { try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (_) {} }   // 새로고침 표시(?r=) 지우기
+    if (/[?&]r=\d+/.test(location.search)) { try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (_) {}
+      try { fetch(location.pathname, { cache: 'reload' }).catch(() => {}); } catch (_) {} }   // ?r=로 새 화면을 받았으면 '/' 주소에 저장된 예전 화면도 새것으로 바꿔 둠 (앱을 다시 열 때 예전 버전으로 돌아가지 않게)   // 새로고침 표시(?r=) 지우기
     if (!(window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true)) return;
     const b = el('button', { class: 'rf-btn', type: 'button', 'aria-label': '새로고침', title: '새로고침',
       html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>' });
