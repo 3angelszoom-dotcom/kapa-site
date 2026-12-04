@@ -359,7 +359,7 @@
 <div class="dock">
   <div class="cards" id="cards"></div>
   <div class="bar"><button type="button" class="share" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span>내 비행 공유</span></button><span class="rbtns"><button type="button" class="fit rf" id="rf" aria-label="새로고침"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5"/></svg></button><button type="button" class="fit" id="fit" aria-label="모든 비행 보기">⤢</button></span></div>
-  <p class="note"><span class="ver" data-noi18n>v1130-13</span> · <span id="adsbst" data-noi18n style="color:#F59E0B"></span><span class="cr">Map © Esri · ADS-B: adsb.fi, adsb.lol (ODbL)</span></p>
+  <p class="note"><span class="ver" data-noi18n>v1204-1</span> · <span id="adsbst" data-noi18n style="color:#F59E0B"></span><span class="cr">Map © Esri · ADS-B: adsb.fi, adsb.lol (ODbL)</span></p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -931,7 +931,7 @@
             el('b', {}, z ? String(z.getUTCHours()).padStart(2, '0') + String(z.getUTCMinutes()).padStart(2, '0') + 'Z' : '—'),
             late !== null && late > 0 ? el('span', { class: 'dl' }, '+' + dur(late)) : null),
           el('div', { class: 'ed2' }, (e.time ? hm(e.time) + L2(' 내 폰 시간 · ', ' your time · ') : '') + L2('바뀔 수 있어요', 'may change'),
-            e.src === 'aadc' ? el('div', {}, 'CTA ' + zTime(e.cta) + ' − ETE ' + e.ete + L2('분 · FAA AADC 추정', 'm · FAA AADC est.')) : null,
+            e.src === 'aadc' ? el('div', {}, e.cta ? 'CTA ' + zTime(e.cta) + ' − ETE ' + e.ete + L2('분 · FAA AADC 추정', 'm · FAA AADC est.') : L2('FAA 출발 통제 시각 (AADC)', 'FAA controlled departure (AADC)')) : null,
             !e.time && e.text ? el('div', {}, e.text) : null));
       } else {
         const msg = m.why === 'landed' ? L2('도착했어요', 'Landed') : m.why === 'air' ? L2('이륙했어요', 'Airborne')
