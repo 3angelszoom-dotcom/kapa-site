@@ -622,6 +622,43 @@
   .rf-btn svg { width: 20px; height: 20px; opacity: .75; }
   .rf-btn.spin svg { animation: rf-spin .8s linear infinite; }
   @keyframes rf-spin { to { transform: rotate(360deg); } }
+  /* ---- 가입 신청자 ↔ 운영진 채팅 (승인 전) ---- */
+  .kc-fab { position: fixed; right: 14px; bottom: calc(68px + env(safe-area-inset-bottom)); z-index: 70; height: 46px; padding: 0 18px 0 14px; border: 0; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 8px; background: #161616; color: #fff; font: 600 14px/1 var(--body); box-shadow: 0 8px 24px rgba(15,23,42,.28); }
+  .kc-fab svg { width: 20px; height: 20px; }
+  .kc-fab .kc-badge { min-width: 20px; height: 20px; border-radius: 10px; background: #E5484D; color: #fff; font: 700 11.5px/20px var(--body); text-align: center; padding: 0 6px; }
+  .kc-panel { position: fixed; z-index: 9000; display: flex; flex-direction: column; background: #fff; color: #161616; overflow: hidden;
+    right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); width: min(380px, calc(100vw - 28px)); height: min(560px, calc(100dvh - 40px));
+    border-radius: 18px; box-shadow: 0 18px 50px rgba(15,23,42,.30), 0 0 0 1px rgba(15,23,42,.06); animation: kc-in .22s ease; font-family: var(--body); }
+  @keyframes kc-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+  @media (max-width: 520px) { .kc-panel { right: 0; left: 0; bottom: 0; width: 100%; height: min(86dvh, 640px); border-radius: 18px 18px 0 0; } }
+  .kc-head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px 16px; border-bottom: 1px solid #EEEEEC; }
+  .kc-av { width: 34px; height: 34px; border-radius: 50%; background: #161616; color: #fff; display: grid; place-items: center; font: 700 10px/1 var(--display); letter-spacing: .04em; flex: none; }
+  .kc-ttl { flex: 1; min-width: 0; }
+  .kc-ttl b { display: block; font-size: 15px; line-height: 1.25; }
+  .kc-ttl small { display: block; font-size: 12px; color: #6B6B6B; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kc-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #B9B9B6; margin-right: 5px; vertical-align: 1px; }
+  .kc-dot.on { background: #22A55B; }
+  .kc-x { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #F3F3F1; color: #161616; font-size: 18px; line-height: 1; flex: none; }
+  .kc-body { flex: 1; overflow-y: auto; padding: 14px 14px 6px; background: #FAFAF9; overscroll-behavior: contain; }
+  .kc-intro { margin: 2px 6px 14px; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px solid #EEEEEC; font-size: 13px; line-height: 1.6; color: #3B3B3B; }
+  .kc-day { text-align: center; font-size: 11.5px; color: #8A8A87; margin: 10px 0 8px; }
+  .kc-row { display: flex; flex-direction: column; align-items: flex-start; margin: 0 0 8px; }
+  .kc-row.me { align-items: flex-end; }
+  .kc-bub { max-width: 80%; padding: 9px 13px; border-radius: 16px 16px 16px 5px; background: #fff; border: 1px solid #EBEBE8; font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .kc-row.me .kc-bub { background: #161616; color: #fff; border-color: #161616; border-radius: 16px 16px 5px 16px; }
+  .kc-row.pend .kc-bub { opacity: .55; }
+  .kc-meta { font-size: 11px; color: #8A8A87; margin: 3px 6px 0; }
+  .kc-foot { display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid #EEEEEC; background: #fff; }
+  .kc-foot textarea { flex: 1; resize: none; border: 1px solid #DADAD7; border-radius: 20px; padding: 9px 14px; font: 16px/1.4 var(--body); max-height: 120px; min-height: 40px; background: #fff; color: #161616; }
+  .kc-foot textarea:focus { outline: none; border-color: #161616; }
+  .kc-send { width: 40px; height: 40px; border-radius: 50%; border: 0; background: #161616; color: #fff; display: grid; place-items: center; flex: none; }
+  .kc-send:disabled { opacity: .35; }
+  .kc-send svg { width: 18px; height: 18px; }
+  .kc-closed { padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid #EEEEEC; font-size: 13px; color: #6B6B6B; text-align: center; background: #fff; }
+  .kc-err { font-size: 12px; color: #B42318; text-align: center; margin: 4px 0 8px; }
+  .a-chatbtn { border: 1px solid #D4D4D1; background: #fff; color: #161616; border-radius: 999px; padding: 4px 11px; font: 600 12.5px/1.3 var(--body); margin-left: 8px; vertical-align: 1px; white-space: nowrap; }
+  .a-chatbtn .kc-badge { display: inline-block; min-width: 18px; height: 18px; border-radius: 9px; background: #E5484D; color: #fff; font: 700 11px/18px var(--body); text-align: center; padding: 0 5px; margin-left: 4px; }
   /* ---- 왼쪽 아래: 페이지 맨 위로 버튼 (조금 내려가면 나타남) ---- */
   .top-btn { position: fixed; left: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 60; width: 44px; height: 44px; border-radius: 50%;
     display: grid; place-items: center; padding: 0; cursor: pointer; color: #0B1220;
@@ -1478,7 +1515,7 @@
 </div>
 
 <footer class="site-foot">
-  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1130-2</small></span></div>
+  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1222-1</small></span></div>
 </footer>
 
 <script>
@@ -3366,13 +3403,39 @@
       }
       const copyLine = el('button', { class: 'a-link' }, '인적사항 복사');
       copyLine.addEventListener('click', () => copyText(a.line, copyLine));
+      // 💬 채팅하기: 신청자와 승인 전 대화. 신청자가 사이트에 2분 넘게 없으면 서버가 '메시지 있어요' 메일 + 채팅 열기 링크를 보냄
+      function chatBtn() {
+        if (a.status === '거절' && !a.chatN) return '';
+        const b = el('button', { class: 'a-chatbtn', type: 'button' }, a.chatN ? '💬 채팅 ' + a.chatN : '💬 채팅하기');
+        if (a.chatUnread) b.append(el('span', { class: 'kc-badge' }, String(a.chatUnread)));
+        b.addEventListener('click', () => {
+          if (window.__kcAdmin) window.__kcAdmin.close();
+          let mailNote = '';
+          window.__kcAdmin = KChat.panel({
+            me: 'admin', title: a.ko + ' · ' + a.en, sub: '가입 신청자 채팅',
+            intro: '보낸 메시지는 신청자 화면 채팅창에 바로 떠요. 신청자가 2분 넘게 사이트에 없으면 ' + (a.email || '(이메일 없음)') + ' 주소로 "메시지가 있어요" 메일과 채팅 열기 링크가 가요 (30분에 한 번까지).',
+            load: since => api('adminChatGet', a.id, since),
+            send: text => api('adminChatSend', a.id, text),
+            onMailed: () => { mailNote = ' · 방금 메일 보냄'; },
+            onInfo: (r, sub) => {
+              const on = r.appSeen && r.now - r.appSeen < 2 * 60e3;
+              sub.replaceChildren(el('span', { class: 'kc-dot' + (on ? ' on' : '') }),
+                (on ? '지금 사이트에 있음' : r.appSeen ? '마지막 접속 ' + fmt(new Date(r.appSeen).toISOString()) : '아직 채팅을 안 열었어요')
+                + (mailNote || (r.mailedAt ? ' · 메일 ' + fmt(new Date(r.mailedAt).toISOString()) : '')));
+            },
+            onClose: () => { window.__kcAdmin = null; },
+          });
+          a.chatUnread = 0; const bd = b.querySelector('.kc-badge'); if (bd) bd.remove();
+        });
+        return b;
+      }
       if (a.decMsg && (a.status === '보류' || a.status === '거절')) {
         const cp = el('button', { class: 'a-link' }, '메시지 복사'); cp.addEventListener('click', () => copyText(a.decMsg, cp));
         actions.append(el('details', { class: 'a-decsent' }, el('summary', {}, `보낸 ${a.status} 안내 · ${a.decAt ? fmt(a.decAt) : ''}`), el('div', { class: 'a-decbody' }, a.decMsg), cp));
       }
       box.append(
         el('div', { class: 'a-row-between' },
-          el('b', {}, `${a.ko} · ${a.en}`),
+          el('span', {}, el('b', {}, `${a.ko} · ${a.en}`), chatBtn()),
           el('span', { class: 'a-pill ' + pill }, a.status)),
         el('div', { class: 'a-app-grid' },
           [['생년', a.yy], ['직장', a.job], ['베이스', a.base], ['도시', a.city], ['주', a.state || '-'], ['카톡 ID', a.kakao], ['전화', a.phone], ['영주권', a.gc], ['이메일', a.email || '없음']]
@@ -4621,6 +4684,7 @@
       F.forEach(([k]) => (info[k] = val(k)));
       try {
         const r = await rawCall('submitApplication', info);
+        if (r && r.chat) setTimeout(() => KChat.start(r.chat), 400);   // 신청하자마자 운영진 채팅창 띄움
         if (r && r.updated) msg.textContent = '이미 신청이 접수돼 있어요. 보내 주신 내용으로 고쳐 두었어요. 운영진이 확인하면 ' + email + ' 주소로 개인 입장 코드를 보내 드려요.';
         else msg.textContent = existing ? '등록했어요. 운영진이 확인하면 ' + email + ' 주소로 카파 사이트 개인 입장 코드를 보내 드려요.'
           : '제출했어요. 관리자가 확인 후 ' + email + ' 주소로 개인 입장 코드를 보내드려요.';
@@ -4630,6 +4694,163 @@
       }
       btn.disabled = false; btn.textContent = '제출하기';
     });
+  })();
+
+  // ===== 가입 신청자 ↔ 운영진 채팅 (승인 전) =====
+  // 신청하면 서버가 채팅 열쇠를 줌 → 이 기기에 저장(kapa_chat). 이메일 링크 ?chat=열쇠 로 열어도 저장되고 바로 열림.
+  // 관리자 화면에서도 같은 채팅창(KChat.panel)을 씀.
+  const KChat = window.KChat = (() => {
+    const SEND_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    const BUB_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.1A8.5 8.5 0 1 1 21 12z"/></svg>';
+    const en = () => (typeof KAPA_LANG !== 'undefined' && KAPA_LANG === 'en');
+    const T = (ko, e) => en() ? e : ko;
+    const hm = t => new Date(t).toLocaleTimeString(en() ? 'en-US' : 'ko-KR', { hour: 'numeric', minute: '2-digit' });
+    const dayOf = t => new Date(t).toLocaleDateString(en() ? 'en-US' : 'ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
+    const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    // 채팅창 하나 만들기. opt: { me:'app'|'admin', title, sub, intro, load(since), send(text), onInfo(r, subEl), onMailed, onClose }
+    function panel(opt) {
+      let since = 0, timer = 0, gone = false, open = true, busy = false, first = true;
+      const msgs = new Map();
+      const root = mk('div', 'kc-panel'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', opt.title); root.setAttribute('data-noi18n', '');
+      const head = mk('div', 'kc-head'), av = mk('div', 'kc-av', 'KAPA'), ttl = mk('div', 'kc-ttl'), sub = mk('small', '', opt.sub || '');
+      ttl.append(mk('b', '', opt.title), sub);
+      const x = mk('button', 'kc-x', '×'); x.type = 'button'; x.setAttribute('aria-label', T('닫기', 'Close'));
+      head.append(av, ttl, x);
+      const body = mk('div', 'kc-body'), list = mk('div'), err = mk('div', 'kc-err');
+      if (opt.intro) body.append(mk('div', 'kc-intro', opt.intro));
+      body.append(list, err);
+      const foot = mk('div', 'kc-foot'), ta = mk('textarea'), sendB = mk('button', 'kc-send');
+      ta.rows = 1; ta.placeholder = T('메시지 입력…', 'Type a message…'); ta.maxLength = 2000;
+      sendB.type = 'button'; sendB.innerHTML = SEND_SVG; sendB.setAttribute('aria-label', T('보내기', 'Send')); sendB.disabled = true;
+      foot.append(ta, sendB);
+      const closed = mk('div', 'kc-closed', T('이 채팅은 닫혔어요. 지난 대화는 볼 수 있어요.', 'This chat is closed. You can still read past messages.'));
+      root.append(head, body, foot);
+      function draw() {
+        const atBottom = first || body.scrollHeight - body.scrollTop - body.clientHeight < 80;
+        list.replaceChildren();
+        let lastDay = '';
+        [...msgs.values()].sort((a, b) => a.at - b.at).forEach(m => {
+          const d = dayOf(m.at); if (d !== lastDay) { list.append(mk('div', 'kc-day', d)); lastDay = d; }
+          const row = mk('div', 'kc-row' + (m.who === opt.me ? ' me' : '') + (m.pend ? ' pend' : ''));
+          row.append(mk('div', 'kc-bub', m.text), mk('div', 'kc-meta', m.pend ? T('보내는 중…', 'Sending…') : (m.who !== opt.me && opt.me === 'app' ? 'KAPA · ' : '') + hm(m.at)));
+          list.append(row);
+        });
+        if (atBottom) body.scrollTop = body.scrollHeight;
+        first = false;
+      }
+      function setOpen(o) {
+        if (o === open) return; open = o;
+        if (o) closed.replaceWith(foot); else foot.replaceWith(closed);
+      }
+      async function poll() {
+        if (gone) return;
+        clearTimeout(timer);
+        if (!document.hidden) {
+          try {
+            const r = await opt.load(since ? since - 10000 : 0);   // 시트 시각 반올림 대비 10초 겹쳐 받고 id로 중복 제거
+            if (gone) return;
+            err.textContent = '';
+            (r.msgs || []).forEach(m => { msgs.set(m.id, m); since = Math.max(since, m.at); });
+            if (opt.me === 'app' && typeof r.open === 'boolean') setOpen(r.open);
+            if (opt.onInfo) opt.onInfo(r, sub);
+            draw();
+          } catch (e) { if (!/^__/.test(e && e.message)) err.textContent = String(e && e.message || e); }
+        }
+        if (!gone) timer = setTimeout(poll, document.hidden ? 15000 : 5000);
+      }
+      async function send() {
+        const text = ta.value.trim(); if (!text || busy) return;
+        busy = true; sendB.disabled = true;
+        const tmp = { id: 'tmp' + Date.now(), who: opt.me, text, at: Date.now(), pend: true };
+        msgs.set(tmp.id, tmp); ta.value = ''; fit(); first = true; draw();
+        try {
+          const r = await opt.send(text);
+          const m = r && r.msg ? r.msg : r;
+          msgs.delete(tmp.id); if (m && m.id) msgs.set(m.id, m);
+          if (r && r.mailed && opt.onMailed) { opt.onMailed(); if (opt.onInfo && poll.last) opt.onInfo(poll.last, sub); }
+          err.textContent = '';
+        } catch (e) {
+          msgs.delete(tmp.id); ta.value = text; fit();
+          if (!/^__/.test(e && e.message)) err.textContent = String(e && e.message || e);
+        }
+        busy = false; fit(); draw();
+      }
+      const _load = opt.load; opt.load = async since => (poll.last = await _load(since));
+      function fit() { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight + 2) + 'px'; sendB.disabled = busy || !ta.value.trim(); }
+      ta.addEventListener('input', fit);
+      ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); send(); } });
+      sendB.addEventListener('click', send);
+      const vis = () => { if (!document.hidden) poll(); };
+      document.addEventListener('visibilitychange', vis);
+      function close() { gone = true; clearTimeout(timer); document.removeEventListener('visibilitychange', vis); root.remove(); if (opt.onClose) opt.onClose(); }
+      x.addEventListener('click', close);
+      document.body.append(root);
+      poll();
+      setTimeout(() => { if (matchMedia('(pointer:fine)').matches) ta.focus(); }, 50);
+      return { close, root };
+    }
+
+    // ---- 신청자 쪽: 오른쪽 아래 '운영진과 채팅' 버튼 + 창 ----
+    let tok = '', openSoon = false;
+    try {
+      const q = new URLSearchParams(location.search).get('chat');
+      if (q && /^[a-f0-9]{24,64}$/i.test(q)) { store.set('kapa_chat', q); tok = q; openSoon = true; }
+    } catch (_) {}
+    tok = tok || store.get('kapa_chat');
+    let fab = null, pnl = null, bgTimer = 0;
+    function badge(n) {
+      if (!fab) return;
+      let b = fab.querySelector('.kc-badge');
+      if (n > 0) { if (!b) { b = mk('span', 'kc-badge'); fab.append(b); } b.textContent = n > 9 ? '9+' : String(n); }
+      else if (b) b.remove();
+    }
+    function showFab() {
+      if (fab || !tok) return;
+      fab = mk('button', 'kc-fab'); fab.type = 'button'; fab.setAttribute('data-noi18n', '');
+      fab.innerHTML = BUB_SVG; fab.append(mk('span', '', T('운영진과 채팅', 'Chat with KAPA')));
+      fab.addEventListener('click', openApp);
+      document.body.append(fab);
+    }
+    function dropFab() { if (fab) { fab.remove(); fab = null; } }
+    async function bgCheck() {   // 창을 닫아 둔 동안 1분마다 새 메시지만 확인 (빨간 숫자)
+      clearTimeout(bgTimer);
+      if (!tok || pnl) return;
+      if (!document.hidden) {
+        try {
+          const r = await rawCall('appChatGet', tok, Date.now(), false);
+          if (!r.open && !r.unread) { dropFab(); return; }       // 가입 처리 끝 + 안 읽은 것 없음 → 버튼 숨김
+          showFab(); badge(r.unread || 0);
+        } catch (e) {
+          if (/찾을 수 없/.test(String(e && e.message))) { store.set('kapa_chat', ''); tok = ''; dropFab(); return; }
+        }
+      }
+      bgTimer = setTimeout(bgCheck, 60000);
+    }
+    function openApp() {
+      if (!tok || pnl) return;
+      clearTimeout(bgTimer);
+      if (fab) fab.style.display = 'none';
+      pnl = panel({
+        me: 'app',
+        title: T('KAPA 운영진', 'KAPA Team'),
+        sub: T('가입 신청 관련 문의', 'About your membership application'),
+        intro: T('가입 신청을 확인하는 동안 운영진과 여기서 바로 대화할 수 있어요. 창을 닫아도 대화는 남아 있고, 운영진이 메시지를 보내면 이메일로도 알려 드려요.',
+                 'You can chat with the KAPA team here while we review your application. If you close this window, we will email you when the team sends a message.'),
+        load: since => rawCall('appChatGet', tok, since, true),
+        send: text => rawCall('appChatSend', tok, text),
+        onInfo: (r, sub) => { sub.textContent = (r.name ? r.name + T('님 · ', ' · ') : '') + (r.open ? T('가입 신청 관련 문의', 'Application chat') : T('채팅 닫힘', 'Chat closed')); },
+        onClose: () => { pnl = null; if (fab) fab.style.display = ''; badge(0); bgTimer = setTimeout(bgCheck, 60000); },
+      });
+    }
+    function start(newTok) {
+      if (newTok) { tok = newTok; store.set('kapa_chat', newTok); }
+      if (!tok) return;
+      showFab(); openApp();
+    }
+    // 페이지가 다 뜬 뒤: 이메일 링크로 왔으면 바로 열고, 아니면 빨간 숫자만 확인
+    const boot = () => { if (!tok) return; if (openSoon) start(); else bgCheck(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 600)); else setTimeout(boot, 600);
+    return { panel, start };
   })();
 
   // ===== 접속 기록 (관리자 페이지 '접속자'에서 보임) =====
