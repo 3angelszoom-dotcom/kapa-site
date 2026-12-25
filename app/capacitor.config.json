@@ -1,0 +1,38 @@
+{
+  "appId": "org.kapausa.app",
+  "appName": "KAPA",
+  "webDir": "www",
+  "server": {
+    "url": "https://kapausa.org/?app=1",
+    "allowNavigation": [
+      "kapausa.org",
+      "*.kapausa.org",
+      "script.google.com",
+      "script.googleusercontent.com"
+    ],
+    "errorPath": "offline.html"
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#0B1220",
+    "scheme": "KAPA"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0B1220"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#FFFFFF",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "overlaysWebView": false,
+      "backgroundColor": "#0B1220"
+    }
+  }
+}
