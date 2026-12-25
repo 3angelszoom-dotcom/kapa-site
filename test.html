@@ -403,7 +403,8 @@
   /* ---- KAPA 앱 안에서: 상태줄·노치·둥근 모서리만큼 안쪽으로 (가장자리는 머리 색으로 채움) ---- */
   html.in-app { background: #0B1220; }
   html.in-app body { margin: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); min-height: calc(100vh - env(safe-area-inset-top)); }
-  html.in-app body.head-mini .site-head, html.in-app .tiles-fixed { top: env(safe-area-inset-top) !important; left: env(safe-area-inset-left) !important; right: env(safe-area-inset-right) !important; }
+  html.in-app body.head-mini .site-head { top: env(safe-area-inset-top) !important; }
+  html.in-app body.head-mini .site-head, html.in-app .tiles-fixed { left: env(safe-area-inset-left) !important; right: env(safe-area-inset-right) !important; }
   html.in-app body.head-mini::before { content: ""; position: fixed; z-index: 42; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: #0B1220; }
   html.in-app .a2hs { display: none !important; }
   html.in-app .kc-fab, html.in-app .rf-btn { right: calc(14px + env(safe-area-inset-right)); }
@@ -697,7 +698,7 @@
   .hd-act { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px 2px 0; border: 0; background: none;
     color: #111827; text-decoration: none; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
   .hd-act svg { width: 28px; height: 28px; }
-  .hd-act span { font: 600 10px/1.2 var(--body); letter-spacing: 0; color: #1F2937; }
+  .hd-act span { font: 600 10px/1.2 var(--body); letter-spacing: 0; color: #1F2937; white-space: nowrap; }
   .hd-act:hover { color: #000; }
   .hd-act:active svg { transform: scale(.92); }
   .hd-act .nav-dot { position: absolute; top: -6px; right: -8px; margin: 0; box-shadow: 0 0 0 2px #fff; }
@@ -1545,7 +1546,7 @@
 </div>
 
 <footer class="site-foot">
-  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1225-7</small></span></div>
+  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1225-8</small></span></div>
 </footer>
 
 <script>
@@ -2094,7 +2095,8 @@
     const t = tilesNow(); if (!t || !t.offsetParent) return;
     const r = t.getBoundingClientRect();
     const c = document.querySelector('.site-head .container');
-    const barH = Math.round(parseFloat(c && getComputedStyle(c).minHeight) || 70);   // 로고·아이콘 줄 높이
+    const barH = Math.round(parseFloat(c && getComputedStyle(c).minHeight) || 70)   // 로고·아이콘 줄 높이
+      + (window.KAPA_APP ? Math.round(parseFloat(getComputedStyle(document.body).marginTop) || 0) : 0);   // 앱: 위쪽 상태줄·노치만큼 아래
     if (r.top <= barH && window.scrollY > 0) {
       const cs = getComputedStyle(t);
       f.at = window.scrollY + r.top - barH;
