@@ -710,8 +710,9 @@
   @media (max-width: 640px) { .site-head:has(.head-acts.five) .logo img { height: 40px; } .head-acts.five { gap: 9px; } }
   /* 좁은 화면(작은 폰, 앱에서 노치만큼 줄어든 폭): 로고와 아이콘 5개가 한 줄에 들어가게 */
   /* 폰: 로고와 아이콘은 한 줄에 두고, 머리 안의 다른 것(페이지 제목 등)은 그 아래 새 줄로 */
-  @media (max-width: 640px) { .site-head .container { flex-wrap: wrap; } .site-head .container > :not(.logo):not(.head-acts) { flex-basis: 100%; order: 3; } .site-head .logo { flex-shrink: 0; } .head-acts { flex-shrink: 1; min-width: 0; } }
+  @media (max-width: 640px) { .site-head .container { flex-wrap: wrap; } .site-head .container > :not(.logo):not(.head-acts) { flex-basis: 100%; order: 3; } .site-head .logo { flex-shrink: 0; } .head-acts { flex: 1 1 0; min-width: 0; justify-content: flex-end; } }
   @media (max-width: 460px) { .site-head .container { padding-inline: 14px; gap: 6px; } .site-head .logo img, .site-head:has(.head-acts.five) .logo img { height: 34px; } .head-acts, .head-acts.five { gap: 6px; flex-wrap: nowrap; } .head-acts.five .hd-act svg { width: 23px; height: 23px; } .head-acts.five .hd-act span { font-size: 9px; } }
+  @media (max-width: 400px) { .head-acts, .head-acts.five { gap: 3px; } .hd-act span { white-space: nowrap; } .head-acts.five .hd-act svg { width: 22px; height: 22px; } .head-acts.five .hd-act span { font-size: 8.5px; } .site-head .logo img, .site-head:has(.head-acts.five) .logo img { height: 30px; } }
   .hd-act .flt-n { position: absolute; top: -5px; right: -7px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #10B981; color: #fff; font: 800 10px/16px var(--body); font-style: normal; text-align: center; box-shadow: 0 0 0 2px #0B1A33; }
   .hd-act .flt-e { position: absolute; top: -3px; left: -3px; width: 9px; height: 9px; border-radius: 50%; background: #F59E0B; box-shadow: 0 0 0 2px #0B1A33; }
   .hd-act .flt-n[hidden], .hd-act .flt-e[hidden] { display: none; }
@@ -1544,7 +1545,7 @@
 </div>
 
 <footer class="site-foot">
-  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1225-6</small></span></div>
+  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1225-7</small></span></div>
 </footer>
 
 <script>
