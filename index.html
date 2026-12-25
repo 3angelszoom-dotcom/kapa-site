@@ -283,6 +283,7 @@
   .ly-card { border: 1px solid var(--line); background: var(--card); padding: 18px 20px; }
   .ly-open { width: 100%; margin-bottom: 14px; }
   .ly-card[hidden] { display: none !important; }
+  .hd-act[hidden] { display: none !important; }   /* 숨긴 머리 아이콘(라이브의 실시간 비행)은 안 보이게 */
   .ly-kind { display: flex; gap: 18px; flex-wrap: wrap; }
   .ly-kind label { display: flex; align-items: center; gap: 6px; font-size: 14px; }
   .ly-kind input { width: 18px !important; height: 18px; min-height: 0 !important; padding: 0 !important; margin: 0; flex: none; accent-color: var(--ink); }
@@ -1547,7 +1548,7 @@
 </div>
 
 <footer class="site-foot">
-  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1225-L1</small></span></div>
+  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1225-L2</small></span></div>
 </footer>
 
 <script>
