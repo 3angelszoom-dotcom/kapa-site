@@ -1543,7 +1543,7 @@
 </div>
 
 <footer class="site-foot">
-  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1225-4</small></span></div>
+  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1225-5</small></span></div>
 </footer>
 
 <script>
@@ -1886,7 +1886,7 @@
       el('button', { class: 'me-out', type: 'button', onclick: () => { close(); setMemberKey(''); after(); } }, '로그아웃')));
   }
   function meIcons(m, close) {
-    const pushOn = (() => { try { return !!PUSH && !GAS && Notification.permission === 'granted' && !!store.get('pc_push_tok'); } catch (_) { return false; } })();
+    const pushOn = (() => { try { return !!PUSH && !GAS && notifPerm() === 'granted' && !!store.get('pc_push_tok'); } catch (_) { return false; } })();
     const pc = pushCard(true);
     const pushBox = el('div', { class: 'me-pushbox', hidden: '' }, pc);
     const ic = (tag, attrs, img, label, extra) => el(tag, Object.assign({ class: 'me-ic' }, attrs), img, el('span', { class: 'me-ic-t' }, label), extra || null);
@@ -4014,14 +4014,32 @@
   };
   // ===== 폰 앱 알림 (홈 화면에 추가한 웹앱 + Firebase 푸시) =====
   const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
-  const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  // KAPA 앱(아이폰·안드로이드) 안에서는 웹 알림 대신 앱 알림(Firebase 앱 플러그인)을 씀
+  const NATIVE = () => { try { return !!(window.KAPA_APP && window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins.FirebaseMessaging); } catch (_) { return false; } };
+  const isStandalone = () => NATIVE() || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const pushSupported = () => NATIVE() || ('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
+  const notifPerm = () => { if (NATIVE()) return store.get('pc_native_perm') || 'default'; try { return Notification.permission; } catch (_) { return 'default'; } };
+  // 앱 알림을 누르면 그 알림의 링크로 이동 (앱 안에서 열림)
+  if (NATIVE()) { try { Capacitor.Plugins.FirebaseMessaging.addListener('notificationActionPerformed', ev => {
+    const d = (ev && ev.notification && ev.notification.data) || {}; const link = d.link || d['gcm.notification.link'];
+    if (link && /^https:\/\/([\w-]+\.)?kapausa\.org\//.test(link)) location.href = link; }); } catch (_) {} }
   async function fbMessaging() {
     const [{ initializeApp, getApps }, msg] = await Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-messaging.js')]);
     const app = getApps().find(a => a.name === 'kapa') || initializeApp(PUSH.config, 'kapa');
     return { m: msg.getMessaging(app), msg };
   }
   async function enablePush() {
+    if (NATIVE()) {   // 앱: 아이폰 알림 허용 묻기 → 앱 알림 토큰 받아서 서버에 저장
+      const FM = Capacitor.Plugins.FirebaseMessaging;
+      const pr = await FM.requestPermissions();
+      store.set('pc_native_perm', pr && pr.receive === 'granted' ? 'granted' : (pr && pr.receive === 'denied' ? 'denied' : 'default'));
+      if (!pr || pr.receive !== 'granted') throw new Error(pr && pr.receive === 'denied' ? '알림이 차단됐어요. 아이폰 설정 → 알림 → KAPA에서 허용해 주세요.' : '알림 허용을 눌러야 켜져요.');
+      const { token } = await FM.getToken();
+      if (!token) throw new Error('알림 등록에 실패했어요. 잠시 후 다시 눌러 주세요.');
+      await call('savePushToken', memberKey, token, ('KAPA-app ' + (Capacitor.getPlatform ? Capacitor.getPlatform() : '') + ' ' + navigator.userAgent).slice(0, 120));
+      store.set('pc_push_tok', token);
+      return;
+    }
     const perm = await Notification.requestPermission();   // 버튼을 누른 바로 그때 물어야 함 (아이폰 규칙)
     if (perm !== 'granted') throw new Error(perm === 'denied' ? '알림이 차단됐어요. 휴대폰 설정에서 KAPA 알림을 허용해 주세요.' : '알림 허용을 눌러야 켜져요.');
     const reg = await navigator.serviceWorker.register('sw.js');
@@ -4034,7 +4052,7 @@
   }
   async function disablePush() {
     const tok = store.get('pc_push_tok');
-    try { const { m, msg } = await fbMessaging(); await msg.deleteToken(m); } catch (e) {}
+    try { if (NATIVE()) await Capacitor.Plugins.FirebaseMessaging.deleteToken(); else { const { m, msg } = await fbMessaging(); await msg.deleteToken(m); } } catch (e) {}
     if (tok) { try { await call('removePushToken', memberKey, tok); } catch (e) {} }
     store.set('pc_push_tok', '');
   }
@@ -4079,9 +4097,9 @@
           el('p', { class: 'ly-push-note' }, '그다음 홈 화면의 KAPA 아이콘으로 열고, 개인 코드로 입장한 뒤 여기서 "폰 알림 켜기"를 눌러요.')];
       } else if (!pushSupported()) {
         body = [el('p', {}, '이 브라우저는 폰 알림을 지원하지 않아요. 체크인할 때 이메일 알림을 켜 두세요.')];
-      } else if (Notification.permission === 'denied') {
+      } else if (notifPerm() === 'denied') {
         body = [el('p', {}, '알림이 차단돼 있어요. 휴대폰 설정 → 알림 → KAPA (또는 브라우저 사이트 설정)에서 허용해 주세요.')];
-      } else if (Notification.permission === 'granted' && store.get('pc_push_tok')) {
+      } else if (notifPerm() === 'granted' && store.get('pc_push_tok')) {
         const test = el('button', { class: 'ly-link', type: 'button' }, '시험 알림 보내기');
         test.addEventListener('click', async () => { test.disabled = true; msg.textContent = ''; msg.className = 'msg';
           try { const r = await call('testMyPush', memberKey, lyPage()); if (r && r.sent) { msg.className = 'msg ok'; msg.textContent = '✓ 보냈어요. 몇 초 안에 알림이 와요.'; } else msg.textContent = '보내지 못했어요. 끄고 다시 켜 주세요.'; }
@@ -4109,7 +4127,7 @@
   // 체크인 화면 위 안내 상자 오른쪽: 알림 종 + 켜짐/꺼짐만, 누르면 설정 칸이 그 밑에 펼쳐짐
   function pushBar() {
     if (!PUSH || GAS) return null;
-    const isOn = () => { try { return pushSupported() && Notification.permission === 'granted' && !!store.get('pc_push_tok'); } catch (_) { return false; } };
+    const isOn = () => { try { return pushSupported() && notifPerm() === 'granted' && !!store.get('pc_push_tok'); } catch (_) { return false; } };
     const txt = el('span', {}), chev = el('span', { class: 'ly-bell-chev', 'aria-hidden': 'true' });
     const btn = el('button', { class: 'ly-bell', type: 'button', 'aria-label': '폰 알림 설정' }, el('span', { class: 'ly-bell-ico', 'aria-hidden': 'true' }, '🔔'), txt, chev);
     const slot = el('div', {});
