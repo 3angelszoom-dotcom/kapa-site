@@ -7,7 +7,7 @@ android {
         applicationId "org.kapausa.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        versionCode (System.getenv("KAPA_VERSION_CODE") ?: "1").toInteger()
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -16,8 +16,21 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // 배포용 서명: GitHub Actions가 비밀값(KAPA_KEYSTORE_*)으로 넣어 줌. 없으면 디버그 서명
+    signingConfigs {
+        release {
+            def ks = System.getenv('KAPA_KEYSTORE_FILE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KAPA_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KAPA_KEY_ALIAS') ?: 'kapa'
+                keyPassword System.getenv('KAPA_KEYSTORE_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (System.getenv('KAPA_KEYSTORE_FILE')) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

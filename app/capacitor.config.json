@@ -13,7 +13,7 @@
     "errorPath": "offline.html"
   },
   "ios": {
-    "contentInset": "automatic",
+    "contentInset": "never",
     "backgroundColor": "#0B1220",
     "scheme": "KAPA"
   },
@@ -31,8 +31,14 @@
     },
     "StatusBar": {
       "style": "DARK",
-      "overlaysWebView": false,
-      "backgroundColor": "#0B1220"
+      "overlaysWebView": true
+    },
+    "FirebaseMessaging": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
     }
   }
 }

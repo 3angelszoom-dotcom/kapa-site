@@ -1,0 +1,57 @@
+# KAPA 안드로이드 앱(APK) 만들기: 수동 실행(Actions › Android APK › Run workflow) 또는 app/ 폴더가 바뀌면
+# 만든 APK는 GitHub Release "android-latest"에 kapa.apk로 올라감 → 회원은 그 링크로 설치
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/android.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: 패키지 설치 + 안드로이드 프로젝트 맞추기
+        run: |
+          npm ci
+          npx cap sync android
+      - name: Firebase 설정 (있으면)
+        env:
+          GSJ: ${{ secrets.KAPA_GOOGLE_SERVICES_JSON_B64 }}
+        run: |
+          if [ -n "$GSJ" ]; then echo "$GSJ" | base64 -d > android/app/google-services.json; echo "google-services.json 넣음"; else echo "google-services.json 없음 (폰 알림 빼고 빌드)"; fi
+      - name: 서명 키 준비 (없으면 시험용 디버그 서명)
+        env:
+          KS: ${{ secrets.KAPA_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > $RUNNER_TEMP/kapa.keystore; echo "KAPA_KEYSTORE_FILE=$RUNNER_TEMP/kapa.keystore" >> $GITHUB_ENV; echo "BUILD_KIND=release" >> $GITHUB_ENV; else echo "BUILD_KIND=debug" >> $GITHUB_ENV; fi
+      - name: APK 빌드
+        env:
+          KAPA_KEYSTORE_PASSWORD: ${{ secrets.KAPA_KEYSTORE_PASSWORD }}
+          KAPA_KEY_ALIAS: kapa
+          KAPA_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          cd android
+          chmod +x gradlew
+          if [ "$BUILD_KIND" = release ]; then ./gradlew --no-daemon assembleRelease; cp app/build/outputs/apk/release/app-release.apk $RUNNER_TEMP/kapa.apk;
+          else ./gradlew --no-daemon assembleDebug; cp app/build/outputs/apk/debug/app-debug.apk $RUNNER_TEMP/kapa.apk; fi
+          ls -la $RUNNER_TEMP/kapa.apk
+      - name: Release에 올리기 (android-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android-latest >/dev/null 2>&1 || gh release create android-latest --title "KAPA Android (최신)" --notes "KAPA 안드로이드 앱 설치 파일. 폰에서 kapa.apk를 눌러 설치하세요." --latest=false
+          gh release upload android-latest $RUNNER_TEMP/kapa.apk --clobber
+          gh release edit android-latest --notes "KAPA 안드로이드 앱 설치 파일 (빌드 ${{ github.run_number }}, ${BUILD_KIND}, $(date -u +%Y-%m-%d)). 폰에서 kapa.apk를 눌러 설치하세요."
