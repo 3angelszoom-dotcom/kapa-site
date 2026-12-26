@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "33285946122",
+    "project_id": "kapa-usa",
+    "storage_bucket": "kapa-usa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:33285946122:android:a1d8faca20b1fc782a18f3",
+        "android_client_info": {
+          "package_name": "org.kapausa.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDn0y3x5zw1bDzKTLGcpxKbfuabYDc_4Ug"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
