@@ -45,8 +45,10 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          if [ "$BUILD_KIND" = release ]; then ./gradlew --no-daemon assembleRelease; cp app/build/outputs/apk/release/app-release.apk $RUNNER_TEMP/kapa.apk;
-          else ./gradlew --no-daemon assembleDebug; cp app/build/outputs/apk/debug/app-debug.apk $RUNNER_TEMP/kapa.apk; fi
+          set -o pipefail
+          if [ "$BUILD_KIND" = release ]; then T=assembleRelease; O=release/app-release.apk; else T=assembleDebug; O=debug/app-debug.apk; fi
+          ./gradlew --no-daemon --stacktrace $T 2>&1 | tee $RUNNER_TEMP/build.log
+          cp app/build/outputs/apk/$O $RUNNER_TEMP/kapa.apk
           ls -la $RUNNER_TEMP/kapa.apk
       - name: Release에 올리기 (android-latest)
         env:
@@ -55,3 +57,11 @@ jobs:
           gh release view android-latest >/dev/null 2>&1 || gh release create android-latest --title "KAPA Android (최신)" --notes "KAPA 안드로이드 앱 설치 파일. 폰에서 kapa.apk를 눌러 설치하세요." --latest=false
           gh release upload android-latest $RUNNER_TEMP/kapa.apk --clobber
           gh release edit android-latest --notes "KAPA 안드로이드 앱 설치 파일 (빌드 ${{ github.run_number }}, ${BUILD_KIND}, $(date -u +%Y-%m-%d)). 폰에서 kapa.apk를 눌러 설치하세요."
+      - name: 실패하면 빌드 기록 올리기 (android-build-log)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android-build-log >/dev/null 2>&1 || gh release create android-build-log --title "Android build log" --notes "빌드 실패 기록" --prerelease --latest=false
+          tail -c 200000 $RUNNER_TEMP/build.log > $RUNNER_TEMP/build-log.txt || echo "no log" > $RUNNER_TEMP/build-log.txt
+          gh release upload android-build-log $RUNNER_TEMP/build-log.txt --clobber
