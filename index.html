@@ -1556,7 +1556,7 @@
 </div>
 
 <footer class="site-foot">
-  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1225-L4</small></span></div>
+  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1225-L5</small></span></div>
 </footer>
 
 <script>
@@ -4206,7 +4206,7 @@
       const [kI, kL] = ck(p.checkins !== false, '새 체크인');
       const [aI, aL] = ck(p.applicants !== false, '새 가입 신청 (관리자)');
       const [fI, fL] = ck(!!p.flights, '회원 비행 시작 (이륙)');   // 회원이 공유한 비행이 뜨면   // 관리자 지정 회원에게만 보임
-      const bs = p.allBoards.map(b => ({ id: b.id, c: chip(p.boards.indexOf(b.id) >= 0, b.name) }));
+      const bs = p.allBoards.map(b => ({ id: b.id, c: ck(p.boards.indexOf(b.id) >= 0, b.name) }));   // 게시판도 받을 알림과 같은 스위치 줄
       const note = el('span', { class: 'ly-prefs-note' });
       let t = null;
       const save = () => { clearTimeout(t); note.textContent = '저장 중…'; t = setTimeout(async () => {
@@ -4214,7 +4214,7 @@
         catch (e) { if (!/^__(auth|stale)$/.test(e.message)) note.textContent = e.message; } }, 500); };
       [nI, cI, kI, aI, fI, ...bs.map(b => b.c[0])].forEach(i => i.addEventListener('change', save));
       box.replaceChildren(el('b', { class: 'ly-prefs-h' }, '받을 알림', note), el('div', { class: 'ly-sw-list' }, nL, cL, kL, fL, p.isAdmin ? aL : null),
-        el('b', { class: 'ly-prefs-h' }, '새 글 알림 받을 게시판'), el('div', { class: 'ly-prefs-boards' }, bs.map(b => b.c[1])));
+        el('b', { class: 'ly-prefs-h' }, '새 글 알림 받을 게시판'), el('div', { class: 'ly-sw-list' }, bs.map(b => b.c[1])));
     }, e => { if (e.message === '__auth') { box.replaceChildren(); return; }
       box.replaceChildren(el('p', { class: 'msg' }, e.net ? e.message : '알림 설정을 불러오지 못했어요.'),
         el('button', { class: 'ly-link', type: 'button', onclick: () => box.replaceWith(prefsBox()) }, '다시 시도')); });
