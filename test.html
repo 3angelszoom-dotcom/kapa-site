@@ -1557,7 +1557,7 @@
 </div>
 
 <footer class="site-foot">
-  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1225-12</small></span></div>
+  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1225-13</small></span></div>
 </footer>
 
 <script>
@@ -3045,9 +3045,9 @@
     start();
   }
   { const hw = document.getElementById('hd-write'); if (hw) hw.addEventListener('click', openWriteModal); }
-  // 머리글 '비행' 아이콘 (실시간 비행). 아직 테스트에서만. 초록 숫자 = 지금 비행 중인 회원 편, 주황 점 = 내 비행에 EDCT
+  // 머리글 '비행' 아이콘 (실시간 비행). 초록 숫자 = 지금 비행 중인 회원 편, 주황 점 = 내 비행에 EDCT
   (function flightIcon() {
-    const b = document.getElementById('hd-flt'); if (!b || !IS_TEST) return;
+    const b = document.getElementById('hd-flt'); if (!b) return;
     b.hidden = false; b.parentElement.classList.add('five');
     b.addEventListener('click', () => openFlightsFull());
     const n = b.querySelector('.flt-n'), e = b.querySelector('.flt-e');
@@ -4214,7 +4214,7 @@
         try { await call('setPushPrefs', memberKey, { notice: nI.checked, comments: cI.checked, checkins: kI.checked, applicants: aI.checked, flights: fI.checked, boards: bs.filter(b => b.c[0].checked).map(b => b.id) }); note.textContent = '저장됨 ✓'; }
         catch (e) { if (!/^__(auth|stale)$/.test(e.message)) note.textContent = e.message; } }, 500); };
       [nI, cI, kI, aI, fI, ...bs.map(b => b.c[0])].forEach(i => i.addEventListener('change', save));
-      box.replaceChildren(el('b', { class: 'ly-prefs-h' }, '받을 알림', note), el('div', { class: 'ly-sw-list' }, nL, cL, kL, IS_TEST ? fL : null, p.isAdmin ? aL : null),
+      box.replaceChildren(el('b', { class: 'ly-prefs-h' }, '받을 알림', note), el('div', { class: 'ly-sw-list' }, nL, cL, kL, fL, p.isAdmin ? aL : null),
         el('b', { class: 'ly-prefs-h' }, '새 글 알림 받을 게시판'), el('div', { class: 'ly-prefs-boards' }, bs.map(b => b.c[1])));
     }, e => { if (e.message === '__auth') { box.replaceChildren(); return; }
       box.replaceChildren(el('p', { class: 'msg' }, e.net ? e.message : '알림 설정을 불러오지 못했어요.'),
