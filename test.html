@@ -1259,10 +1259,14 @@
   .w-share-f img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .w-share-f button { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 13px; line-height: 24px; padding: 0; cursor: pointer; }
   .me-av.guest { background: #F59E0B !important; color: #fff !important; }
-  .kc-resend-t { display: block; margin: 18px auto 0; background: none; border: 0; color: var(--blue, #2563EB); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
-  .kc-resend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  .kc-resend input { flex: 1 1 200px; min-width: 0; padding: 11px 12px; border: 1px solid #D4D4D0; border-radius: 10px; font: inherit; font-size: 16px; }
-  .kc-resend .msg { flex-basis: 100%; margin: 0; }
+  .kc-resend-t { display: block; margin: 4px auto 0; background: none; border: 0; color: var(--muted); font: inherit; font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .login form.kc-resend { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: -4px; }
+  .login form.kc-resend[hidden] { display: none; }
+  .kc-resend input { flex: 1 1 0; min-width: 0; height: 46px; padding: 0 14px; border: 1px solid var(--line, #E4E4E1); border-radius: 12px; background: #FAFAF8; font: inherit; font-size: 16px; box-sizing: border-box; }
+  .kc-resend button { flex: 0 0 auto; height: 46px; padding: 0 16px; border: 0; border-radius: 12px; background: #1F2430; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .kc-resend button:disabled { opacity: .5; }
+  .kc-resend .msg { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
+  .kc-btn2 { display: block; width: 100%; margin-top: 8px; height: 46px; border: 1px solid var(--line, #E4E4E1); border-radius: 12px; background: #fff; color: var(--text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
   html.kc-guest .hd-act:not(#hd-me), html.kc-guest .nav-tiles a { opacity: .45; }
 </style>
 </head>
@@ -1563,7 +1567,7 @@
 </div>
 
 <footer class="site-foot">
-  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1225-17</small></span></div>
+  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1225-18</small></span></div>
 </footer>
 
 <script>
@@ -1900,8 +1904,8 @@
       el('p', { class: 'muted' }, en ? 'Approval happens after a chat with the KAPA team. Until then, only the chat is available. Once approved, sign in with the personal code from your approval email.'
         : '운영진과 채팅 후 승인이 이루어집니다. 승인 전에는 운영진 채팅만 쓸 수 있어요. 승인되면 승인 메일의 개인 입장 코드로 입장해 주세요.'),
       el('button', { class: 'primary', type: 'button', onclick: () => { close(); KChat.open(); } }, en ? 'Chat with KAPA' : '운영진과 채팅'),
-      el('button', { type: 'button', class: 'ghost', style: 'margin-top:8px;width:100%', onclick: () => { close(); openSheet('입장하기', c2 => loginBox('', () => { c2(); try { render(currentRoute); } catch (_) {} updateMe(); }, '회원 입장')); } }, en ? 'I have a personal code' : '개인 입장 코드가 있어요'),
-      el('button', { type: 'button', class: 'ghost', style: 'margin-top:8px;width:100%', onclick: () => { close(); KChat.exit(); } }, en ? 'Leave' : '나가기')));
+      el('button', { type: 'button', class: 'kc-btn2', onclick: () => { close(); openSheet('입장하기', c2 => loginBox('', () => { c2(); try { render(currentRoute); } catch (_) {} updateMe(); }, '회원 입장')); } }, en ? 'I have a personal code' : '개인 입장 코드가 있어요'),
+      el('button', { type: 'button', class: 'kc-btn2', onclick: () => { close(); KChat.exit(); } }, en ? 'Leave' : '나가기')));
   }
   // 임시 입장 중에는 머리글 아이콘·메뉴 칸을 누르면 안내만
   document.addEventListener('click', e => {
@@ -2411,7 +2415,7 @@
     form.addEventListener('submit', e => { e.preventDefault(); go(); });
     // 가입 신청자: 신청한 이메일로 운영진 채팅 링크 다시 받기 (다른 기기에서 채팅할 때)
     const gEm = el('input', { type: 'email', placeholder: '신청할 때 쓴 이메일', autocomplete: 'email', 'aria-label': '신청할 때 쓴 이메일' });
-    const gMsg = el('p', { class: 'msg' }), gBtn = el('button', { type: 'submit', class: 'ghost' }, '채팅 링크 받기');
+    const gMsg = el('p', { class: 'msg' }), gBtn = el('button', { type: 'submit' }, '보내기');
     const gForm = el('form', { class: 'kc-resend', hidden: '' }, gEm, gBtn, gMsg);
     gForm.addEventListener('submit', async e => {
       e.preventDefault(); if (gBtn.disabled) return;
@@ -2421,7 +2425,7 @@
       catch (err) { gMsg.textContent = err.message || String(err); }
       gBtn.disabled = false;
     });
-    const gTog = el('button', { type: 'button', class: 'kc-resend-t', onclick: () => { gForm.hidden = !gForm.hidden; if (!gForm.hidden) gEm.focus(); } }, '가입 신청자이신가요? 운영진 채팅 링크 받기');
+    const gTog = el('button', { type: 'button', class: 'kc-resend-t', onclick: () => { gForm.hidden = !gForm.hidden; if (!gForm.hidden) gEm.focus(); } }, '가입 신청자이신가요? 이메일로 운영진 채팅 링크 받기');
     return (el('div', { class: 'post login' },
       el('div', { class: 'lock', html: svg('<rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path>') }),
       el('h2', {}, title || '회원 전용 게시판'),
