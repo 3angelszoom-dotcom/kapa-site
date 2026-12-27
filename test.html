@@ -1258,6 +1258,12 @@
   .w-share-f { position: relative; width: 84px; height: 120px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #F3F3F1; }
   .w-share-f img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .w-share-f button { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 13px; line-height: 24px; padding: 0; cursor: pointer; }
+  .me-av.guest { background: #F59E0B !important; color: #fff !important; }
+  .kc-resend-t { display: block; margin: 18px auto 0; background: none; border: 0; color: var(--blue, #2563EB); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+  .kc-resend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .kc-resend input { flex: 1 1 200px; min-width: 0; padding: 11px 12px; border: 1px solid #D4D4D0; border-radius: 10px; font: inherit; font-size: 16px; }
+  .kc-resend .msg { flex-basis: 100%; margin: 0; }
+  html.kc-guest .hd-act:not(#hd-me), html.kc-guest .nav-tiles a { opacity: .45; }
 </style>
 </head>
 <body>
@@ -1557,7 +1563,7 @@
 </div>
 
 <footer class="site-foot">
-  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1225-14</small></span></div>
+  <div class="container"><b class="fit1" data-min="10">KAPA · Korean American Pilots Association</b><span><span id="contact"></span><a href="#admin">관리자</a><button type="button" class="lang-ft" data-noi18n onclick="kapaSetLang(KAPA_LANG==='en'?'ko':'en')">🌐 <span id="lang-ft-t">English</span></button><small id="ver-tag" style="opacity:.45;margin-left:10px">v1225-16</small></span></div>
 </footer>
 
 <script>
@@ -1865,7 +1871,11 @@
     if (!av) return;
     const m = memberKey && ((feed && feed.me) || lastMe);
     av.className = 'me-av'; av.innerHTML = '';
-    if (!memberKey) { av.innerHTML = PERSON_SVG; nm.textContent = '입장'; btn.setAttribute('aria-label', '입장하기'); return; }
+    if (!memberKey) {
+      const g = window.KChat && KChat.guest && KChat.guest();
+      if (g) { av.classList.add('on', 'guest'); av.textContent = g.trim().charAt(0); nm.textContent = /^[A-Za-z]/.test(g.trim()) ? g.trim().split(/\s+/)[0] : g.trim(); btn.setAttribute('aria-label', g + ' · 신청자 임시 입장 (채팅 전용)'); return; }
+      av.innerHTML = PERSON_SVG; nm.textContent = '입장'; btn.setAttribute('aria-label', '입장하기'); return;
+    }
     if (m && m.type === 'personal' && m.name) { av.classList.add('on'); av.textContent = m.name.trim().charAt(0); nm.textContent = /^[A-Za-z]/.test(m.name.trim()) ? m.name.trim().split(/\s+/)[0] : m.name; btn.setAttribute('aria-label', m.name + '님 · 실명으로 입장 중'); }
     else if (m && m.type === 'admin') { av.classList.add('on'); av.textContent = '관'; nm.textContent = '관리자'; btn.setAttribute('aria-label', '관리자로 입장 중'); }
     else { av.classList.add('shared'); av.innerHTML = PERSON_SVG; nm.textContent = '회원'; btn.setAttribute('aria-label', '회원 비밀번호로 입장 중'); }
@@ -1882,8 +1892,28 @@
     document.body.append(wrap); document.body.classList.add('wm-open');
     return close;
   }
+  // 신청자 임시 입장(채팅 전용) 안내: 운영진 채팅 · 회원 입장(승인 코드) · 나가기
+  function openGuest() {
+    const en = window.KAPA_LANG === 'en', g = KChat.guest();
+    return openSheet(en ? 'Applicant (chat only)' : '신청자 임시 입장', close => el('div', { class: 'me-card' },
+      el('p', {}, el('b', {}, g), en ? ' · applicant, chat only' : '님 · 채팅 전용'),
+      el('p', { class: 'muted' }, en ? 'Approval happens after a chat with the KAPA team. Until then, only the chat is available. Once approved, sign in with the personal code from your approval email.'
+        : '운영진과 채팅 후 승인이 이루어집니다. 승인 전에는 운영진 채팅만 쓸 수 있어요. 승인되면 승인 메일의 개인 입장 코드로 입장해 주세요.'),
+      el('button', { class: 'primary', type: 'button', onclick: () => { close(); KChat.open(); } }, en ? 'Chat with KAPA' : '운영진과 채팅'),
+      el('button', { type: 'button', class: 'ghost', style: 'margin-top:8px;width:100%', onclick: () => { close(); openSheet('입장하기', c2 => loginBox('', () => { c2(); try { render(currentRoute); } catch (_) {} updateMe(); }, '회원 입장')); } }, en ? 'I have a personal code' : '개인 입장 코드가 있어요'),
+      el('button', { type: 'button', class: 'ghost', style: 'margin-top:8px;width:100%', onclick: () => { close(); KChat.exit(); } }, en ? 'Leave' : '나가기')));
+  }
+  // 임시 입장 중에는 머리글 아이콘·메뉴 칸을 누르면 안내만
+  document.addEventListener('click', e => {
+    if (!document.documentElement.classList.contains('kc-guest')) return;
+    const t = e.target.closest && e.target.closest('.hd-act:not(#hd-me), .nav-tiles a, .nav-tiles button');
+    if (!t) return;
+    e.preventDefault(); e.stopPropagation();
+    openGuest();
+  }, true);
   function openMe() {
     const after = () => { clearFeed(); try { render(currentRoute); } catch (_) {} updateMe(); };
+    if (!memberKey && window.KChat && KChat.guest && KChat.guest()) return openGuest();
     if (!memberKey) return openSheet('입장하기', close => loginBox('', () => { close(); try { render(currentRoute); } catch (_) {} updateMe(); }, '회원 입장'));
     const m = (feed && feed.me) || lastMe || {};
     const personal = m.type === 'personal';
@@ -2379,12 +2409,25 @@
       el('label', { class: 'keep' }, keep, '이 기기에서 코드 기억하기 (여러 사람이 쓰는 기기면 체크를 빼 주세요)'),
       btn, msg);
     form.addEventListener('submit', e => { e.preventDefault(); go(); });
+    // 가입 신청자: 신청한 이메일로 운영진 채팅 링크 다시 받기 (다른 기기에서 채팅할 때)
+    const gEm = el('input', { type: 'email', placeholder: '신청할 때 쓴 이메일', autocomplete: 'email', 'aria-label': '신청할 때 쓴 이메일' });
+    const gMsg = el('p', { class: 'msg' }), gBtn = el('button', { type: 'submit', class: 'ghost' }, '채팅 링크 받기');
+    const gForm = el('form', { class: 'kc-resend', hidden: '' }, gEm, gBtn, gMsg);
+    gForm.addEventListener('submit', async e => {
+      e.preventDefault(); if (gBtn.disabled) return;
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(gEm.value.trim())) { gMsg.textContent = '이메일 주소를 확인해 주세요.'; return; }
+      gBtn.disabled = true; gMsg.textContent = '보내는 중…';
+      try { await rawCall('appChatResend', gEm.value.trim(), typeof deviceId === 'string' ? deviceId : ''); gMsg.textContent = '신청할 때 쓴 주소가 맞다면 운영진 채팅 링크를 보냈어요. 메일의 버튼을 누르면 채팅이 열려요.'; }
+      catch (err) { gMsg.textContent = err.message || String(err); }
+      gBtn.disabled = false;
+    });
+    const gTog = el('button', { type: 'button', class: 'kc-resend-t', onclick: () => { gForm.hidden = !gForm.hidden; if (!gForm.hidden) gEm.focus(); } }, '가입 신청자이신가요? 운영진 채팅 링크 받기');
     return (el('div', { class: 'post login' },
       el('div', { class: 'lock', html: svg('<rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path>') }),
       el('h2', {}, title || '회원 전용 게시판'),
       el('p', { class: 'muted' }, intro || '승인 메일로 받은 개인 입장 코드(예: ABCD-EFGH)를 넣어 주세요. 코드가 없으면 아래에서 가입 신청을 하거나 관리자에게 문의해 주세요.'),
       isIOS ? el('p', { class: 'muted' }, '아이폰: 입장 후 Safari가 "암호를 저장할까요?"라고 물으면 저장을 눌러 두세요. 다음에 코드 칸을 누르면 키보드 위에 코드가 떠서 한 번에 채워져요.') : null,
-      form));
+      form, gTog, gForm));
   }
 
 
@@ -4979,7 +5022,7 @@
     }
 
     // ---- 신청자 쪽: 오른쪽 아래 '운영진과 채팅' 버튼 + 창 ----
-    let tok = '', openSoon = false;
+    let tok = '', openSoon = false, guestName = store.get('kapa_chat_nm') || '';
     try {
       const q = new URLSearchParams(location.search).get('chat');
       if (q && /^[a-f0-9]{24,64}$/i.test(q)) { store.set('kapa_chat', q); tok = q; openSoon = true; }
@@ -5004,11 +5047,12 @@
     async function bgCheck() {   // 창을 닫아 둔 동안 1분마다 새 메시지만 확인 (빨간 숫자)
       clearTimeout(bgTimer);
       if (!tok || pnl) return;
-      if (asMember()) { dropFab(); return; }
+      if (asMember()) { forget(); return; }
       if (!document.hidden) {
         try {
           const r = await rawCall('appChatGet', tok, Date.now(), false);
-          if (!r.open && !r.unread) { dropFab(); return; }       // 가입 처리 끝 + 안 읽은 것 없음 → 버튼 숨김
+          if (r.name && r.name !== guestName) { guestName = r.name; store.set('kapa_chat_nm', r.name); syncGuest(); }
+          if (!r.open && !r.unread) { forget(); return; }       // 거절로 채팅 닫힘 + 안 읽은 것 없음 → 임시 입장 끝
           showFab(); badge(r.unread || 0);
         } catch (e) {
           if (/찾을 수 없/.test(String(e && e.message))) { store.set('kapa_chat', ''); tok = ''; dropFab(); return; }
@@ -5028,21 +5072,31 @@
                  'Approval happens after a short chat with the KAPA team. You can chat with them right here. If you close this window, we will email you when the team sends a message.'),
         load: since => rawCall('appChatGet', tok, since, true),
         send: text => rawCall('appChatSend', tok, text),
-        onInfo: (r, sub) => { sub.textContent = (r.name ? r.name + T('님 · ', ' · ') : '') + (r.open ? T('가입 신청 관련 문의', 'Application chat') : T('채팅 닫힘', 'Chat closed')); },
+        onInfo: (r, sub) => { if (r.name && r.name !== guestName) { guestName = r.name; store.set('kapa_chat_nm', r.name); syncGuest(); } sub.textContent = (r.name ? r.name + T('님 · ', ' · ') : '') + (r.open ? T('가입 신청 관련 문의', 'Application chat') : T('채팅 닫힘', 'Chat closed')); },
         onClose: () => { pnl = null; if (fab) fab.style.display = ''; badge(0); bgTimer = setTimeout(bgCheck, 60000); },
       });
     }
     function start(newTok) {
-      if (newTok) { tok = newTok; store.set('kapa_chat', newTok); }
+      if (newTok) { if (newTok !== tok) { guestName = ''; store.set('kapa_chat_nm', ''); } tok = newTok; store.set('kapa_chat', newTok); }
       if (!tok) return;
       openSoon = true;
-      showFab(); openApp();
+      syncGuest(); showFab(); openApp();
     }
     // 페이지가 다 뜬 뒤: 이메일 링크로 왔으면 바로 열고, 아니면 빨간 숫자만 확인
     const boot = () => { if (!tok) return; if (openSoon) start(); else bgCheck(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 600)); else setTimeout(boot, 600);
-    const refresh = () => { if (asMember()) { clearTimeout(bgTimer); dropFab(); } else if (tok && !pnl && !fab) bgCheck(); };
-    return { panel, start, refresh };
+    // 회원으로 입장하면 이 기기에 남은 신청자 채팅 열쇠를 지움 → 로그아웃해도 버튼이 다시 안 뜸 (메일의 채팅 링크로는 언제든 다시 열림)
+    const forget = () => { clearTimeout(bgTimer); dropFab(); if (pnl) { try { pnl.close(); } catch (_) {} pnl = null; } tok = ''; guestName = ''; store.set('kapa_chat', ''); store.set('kapa_chat_nm', ''); syncGuest(); };
+    // 신청자 임시 입장(채팅 전용): 채팅 열쇠가 있고 회원 입장은 안 한 상태. 머리글에 이름 표시, 채팅 말고는 아무것도 안 됨
+    const guest = () => (tok && !memberKey) ? (guestName || T('신청자', 'Applicant')) : '';
+    function syncGuest() {
+      document.documentElement.classList.toggle('kc-guest', !!guest());
+      try { updateMe(); } catch (_) {}
+    }
+    const refresh = () => { if (asMember()) forget(); else if (tok && !pnl && !fab) bgCheck(); };
+    const exit = () => { forget(); try { render(currentRoute); } catch (_) {} };
+    setTimeout(syncGuest, 0);
+    return { panel, start, refresh, guest, exit, open: () => { if (tok) { showFab(); openApp(); } } };
   })();
 
   // ===== 접속 기록 (관리자 페이지 '접속자'에서 보임) =====
